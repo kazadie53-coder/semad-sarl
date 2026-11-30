@@ -23,7 +23,7 @@
   fetchPosts()
     .then(data => {
       const posts = (Array.isArray(data.posts) ? data.posts : []).filter(p => !String(p.title||'').startsWith('[RECRUTEMENT] '));
-      if (!posts.length) return;
+      if (!posts.length) { container.textContent = 'Aucune actualité publiée pour le moment.'; const count = document.getElementById('news-count'); if(count) count.textContent = '0 publication'; return; }
       container.innerHTML = '';
       container.classList.add('news-accordion');
       const count = document.getElementById('news-count');
