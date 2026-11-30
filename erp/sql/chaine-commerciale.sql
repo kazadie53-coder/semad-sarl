@@ -71,7 +71,7 @@ select coalesce(public.erp_agent_actif(),false) and (
  when p_action='facturation' then lower(d.nom) ~ '(finance|comptab|caisse)'
  when p_action='livraison' then lower(d.nom) ~ '(logistique|commerce|vente|magasin)'
  when p_action='partenaires' then lower(d.nom) ~ '(commerce|marketing)'
- when p_action='lecture' then lower(d.nom) ~ '(agriculture|élevage|elevage|production|logistique|commerce|vente|finance|comptab|magasin)'
+ when p_action='lecture' then lower(d.nom) ~ '(agriculture|élevage|elevage|production|logistique|commerce|vente|finance|comptab|magasin|marketing)'
  else false end
  )) $$;
 do $$ declare t text;begin
