@@ -1,0 +1,11 @@
+begin;
+create or replace function public.sig_direction() returns boolean language sql stable security definer set search_path='' as $$ select coalesce(public.erp_agent_actif(),false) and coalesce(public.erp_a_role('DG') or public.erp_a_role('ADMIN'),false) $$;
+revoke all on function public.sig_direction() from public,anon;
+grant execute on function public.sig_direction() to authenticated;
+create table if not exists public.sig_objectifs(id uuid primary key default gen_random_uuid(),departement text not null,titre text not null,unite text not null,periode text not null check(periode in ('Mensuelle','Annuelle')),debut date not null,cible numeric not null check(cible>0),resultat numeric check(resultat>=0),created_at timestamptz default now(),auteur uuid default auth.uid());
+alter table public.sig_objectifs enable row level security;
+revoke all on public.sig_objectifs from anon,authenticated;
+grant select,insert,update(resultat) on public.sig_objectifs to authenticated;
+drop policy if exists objectifs_direction on public.sig_objectifs;
+create policy objectifs_direction on public.sig_objectifs for all to authenticated using(public.sig_direction()) with check(public.sig_direction());
+commit;
