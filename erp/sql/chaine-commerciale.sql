@@ -71,7 +71,7 @@ select coalesce(public.erp_agent_actif(),false) and (
  when p_action='facturation' then lower(d.nom) ~ '(finance|comptab|caisse)'
  when p_action='livraison' then lower(d.nom) ~ '(logistique|commerce|vente|magasin)'
  when p_action='partenaires' then lower(d.nom) ~ '(commerce|marketing)'
- when p_action='lecture' then lower(d.nom) ~ '(agriculture|élevage|elevage|production|logistique|commerce|vente|finance|comptab|magasin|marketing)'
+ when p_action='lecture' then lower(d.nom) ~ '(agriculture|élevage|elevage|production|logistique|commerce|vente|finance|comptab|magasin)'
  else false end
  )) $$;
 do $$ declare t text;begin
@@ -83,6 +83,10 @@ do $$ declare t text;begin
  execute format('create policy circuit_lecture on public.%I for select to authenticated using(public.erp_circuit_droit(''lecture''))',t);
  end loop;
 end $$;
+-- Marketing can read partner records without visibility into operational costs or payments.
+drop policy if exists circuit_partenaire_marketing on public.erp_circuit_partenaires;
+create policy circuit_partenaire_marketing on public.erp_circuit_partenaires for select to authenticated
+using(public.erp_circuit_droit('partenaires'));
 create or replace function public.erp_circuit_ajouter_produit(p_code text,p_nom text,p_unite text,p_conditionnement text,p_prix numeric,p_devise text,p_cout numeric,p_seuil numeric)
 returns uuid language plpgsql security definer set search_path='' as $$
 declare ident uuid;begin
