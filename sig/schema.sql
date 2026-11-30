@@ -1,0 +1,17 @@
+begin;
+create or replace function public.sig_acces() returns boolean language sql stable security definer set search_path='' as $$ select public.erp_agent_actif() and (public.erp_a_role('DG') or public.erp_a_role('IT') or public.erp_a_role('ADMIN')) $$;
+revoke all on function public.sig_acces() from public;
+grant execute on function public.sig_acces() to authenticated;
+create table if not exists public.sig_dossiers(id uuid primary key default gen_random_uuid(),categorie text not null check(categorie in ('Projet','Décision','Risque','Incident IT','Indicateur')),titre text not null check(length(trim(titre)) between 1 and 250),service text not null,description text not null default '',statut text not null default 'Ouvert' check(statut in ('Ouvert','En cours','Clôturé')),echeance date, auteur uuid not null default auth.uid() references public.erp_agents(id),created_at timestamptz not null default now());
+alter table public.sig_dossiers enable row level security;
+revoke all on public.sig_dossiers from anon,authenticated;
+grant select on public.sig_dossiers to authenticated;
+grant insert(categorie,titre,service,description,statut,echeance) on public.sig_dossiers to authenticated;
+grant update(statut,echeance,description) on public.sig_dossiers to authenticated;
+drop policy if exists sig_read on public.sig_dossiers;
+create policy sig_read on public.sig_dossiers for select to authenticated using(public.sig_acces());
+drop policy if exists sig_insert on public.sig_dossiers;
+create policy sig_insert on public.sig_dossiers for insert to authenticated with check(public.sig_acces() and auteur=auth.uid());
+drop policy if exists sig_update on public.sig_dossiers;
+create policy sig_update on public.sig_dossiers for update to authenticated using(public.sig_acces()) with check(public.sig_acces());
+commit;
