@@ -63,8 +63,10 @@ window.circuitModule=function(module,panel){
  if(c.type==='ventes'||c.type==='livraisons'||c.type==='encaissement'){
  const orders=await read('erp_circuit_commandes'),items=await read('erp_circuit_lignes');const partners=c.type==='ventes'?await read('erp_circuit_partenaires'):[];
  if(c.type==='ventes'){
- const f=form(content),clientName=field(f,'Client'),civ=field(f,'Civilité','select',[['Monsieur','Monsieur'],['Madame','Madame'],['Entreprise','Entreprise']]),addr=field(f,'Adresse'),phone=field(f,'Téléphone'),partner=field(f,'Partenaire','select',[['','Sans partenaire'],...partners.map(p=>[p.id,p.nom])]);addr.required=false;phone.required=false;
- const lines=el('div',content);const add=()=>{if(lines.children.length>=10)return;const frow=form(lines),prod=selection(frow,'Produit',pOpts,x=>x.designation+' — '+num(x.prix)+' '+x.devise),qty=field(frow,'Quantité','number');btn(frow,'Retirer',()=>{if(lines.children.length>1)frow.remove()});frow.dataset.row='true';frow._product=prod;frow._quantity=qty};add();btn(content,'Ajouter un produit',add);
+ const f=form(content),clientName=field(f,'Client'),civ=field(f,'Civilité','select',[['Monsieur','Monsieur'],['Madame','Madame'],['Entreprise','Entreprise']]),addr=field(f,'Adresse'),phone=field(f,'Téléphone'),partner=field(f,'Partenaire','select',[['','Sans partenaire'],...partners.map(p=>[p.id,p.nom])]);addr.required=false;phone.required=false;partner.required=false;
+ const lines=el('div',f);lines.style.gridColumn='1/-1';
+ const add=()=>{if(lines.children.length>=10)return;const frow=el('div',lines);frow.style.cssText='display:grid;grid-template-columns:minmax(160px,2fr) minmax(95px,1fr) auto;gap:10px;align-items:end';const prod=selection(frow,'Produit',pOpts,x=>x.designation+' — '+num(x.prix)+' '+x.devise),qty=field(frow,'Quantité','number');btn(frow,'Retirer',()=>{if(lines.children.length>1)frow.remove()});frow._product=prod;frow._quantity=qty};add();
+ const addButton=btn(f,'+ Ajouter un produit',add);addButton.style.gridColumn='1/-1';
  submit(f,'Enregistrer la commande',()=>rpc('erp_circuit_commander',{p_client:clientName.value,p_civilite:civ.value,p_adresse:addr.value,p_telephone:phone.value,p_partenaire:partner.value||null,p_lignes:Array.from(lines.children).map(row=>({produit_id:row._product.value,quantite:Number(row._quantity.value)}))}));
  }
  el('h3',content,c.type==='livraisons'?'Bons de livraison':c.type==='encaissement'?'Commandes à encaisser':'Commandes commerciales');
