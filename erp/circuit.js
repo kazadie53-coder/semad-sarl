@@ -29,7 +29,7 @@ window.circuitModule=function(module,panel){
  function form(p){const f=el('form',p);f.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px';return f}
  function submit(f,label,cb){const b=el('button',f,label);b.className='primary';f.onsubmit=async ev=>{ev.preventDefault();b.disabled=true;stat.textContent='Enregistrement…';try{await cb()}catch(err){stat.textContent=err.message}finally{b.disabled=false}}}
  function selection(f,label,rows,labeler){return field(f,label,'select',rows.map(r=>[r.id,labeler(r)]))}
- async function draw(){content.replaceChildren();const products=await read('erp_circuit_produits');const pOpts=products.filter(p=>p.actif);const productName=id=>products.find(x=>x.id===id)?.designation||id;
+ async function draw(){content.replaceChildren();const products=c.type==='partenaires'?[]:await read('erp_circuit_produits');const pOpts=products.filter(p=>p.actif);const productName=id=>products.find(x=>x.id===id)?.designation||id;
  if(c.type==='catalogue'){
  const f=form(content);const code=field(f,'Code article'),name=field(f,'Désignation'),unit=field(f,'Unité'),pack=field(f,'Conditionnement'),price=field(f,'Prix de vente','number'),dev=field(f,'Devise','select',[['CDF','CDF'],['USD','USD']]),cost=field(f,'Coût unitaire indicatif','number'),threshold=field(f,'Seuil d’alerte','number');cost.min='0';threshold.min='0';cost.value='0';threshold.value='0';pack.required=false;
  submit(f,'Enregistrer le produit',()=>rpc('erp_circuit_ajouter_produit',{p_code:code.value,p_nom:name.value,p_unite:unit.value,p_conditionnement:pack.value,p_prix:Number(price.value),p_devise:dev.value,p_cout:Number(cost.value),p_seuil:Number(threshold.value)}));
@@ -52,7 +52,7 @@ window.circuitModule=function(module,panel){
  const f=form(content),name=field(f,'Partenaire'),type=field(f,'Catégorie'),contact=field(f,'Contact'),phone=field(f,'Téléphone');contact.required=false;phone.required=false;submit(f,'Enregistrer le partenaire',()=>rpc('erp_circuit_ajouter_partenaire',{p_nom:name.value,p_type:type.value,p_contact:contact.value,p_telephone:phone.value}));
  for(const p of await read('erp_circuit_partenaires'))line(content,p.nom+' — '+p.type_partenaire+' — '+(p.contact||''));}
  if(c.type==='ventes'||c.type==='livraisons'||c.type==='encaissement'){
- const orders=await read('erp_circuit_commandes'),items=await read('erp_circuit_lignes');const partners=await read('erp_circuit_partenaires');
+ const orders=await read('erp_circuit_commandes'),items=await read('erp_circuit_lignes');const partners=c.type==='ventes'?await read('erp_circuit_partenaires'):[];
  if(c.type==='ventes'){
  const f=form(content),clientName=field(f,'Client'),civ=field(f,'Civilité','select',[['Monsieur','Monsieur'],['Madame','Madame'],['Entreprise','Entreprise']]),addr=field(f,'Adresse'),phone=field(f,'Téléphone'),partner=field(f,'Partenaire','select',[['','Sans partenaire'],...partners.map(p=>[p.id,p.nom])]);addr.required=false;phone.required=false;
  const lines=el('div',content);const add=()=>{if(lines.children.length>=10)return;const frow=form(lines),prod=selection(frow,'Produit',pOpts,x=>x.designation+' — '+num(x.prix)+' '+x.devise),qty=field(frow,'Quantité','number');btn(frow,'Retirer',()=>{if(lines.children.length>1)frow.remove()});frow.dataset.row='true';frow._product=prod;frow._quantity=qty};add();btn(content,'Ajouter un produit',add);
