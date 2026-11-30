@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const slides = [
-    ["Bienvenue • SEMAD SARL • Kolwezi","Construire aujourd'hui <span>les opportunités de demain.</span>","Une ambition congolaise fondée sur la confiance, l'excellence et le développement, au service des projets et des communautés.","Découvrir notre société","#apropos"],
+    ["Bienvenue • SEMAD SARL • RDC","Construire aujourd'hui <span>les opportunités de demain.</span>","Une ambition congolaise fondée sur la confiance, l'excellence et le développement, au service des projets et des communautés.","Découvrir notre société","#apropos"],
     ["Formation professionnelle • Informatique","Développer les compétences <span>numériques de demain.</span>","Notre projet de formation en informatique favorise l'apprentissage pratique et l'employabilité.","Découvrir la formation","#services"],
     ["Formation professionnelle • Coupe et couture","Apprendre un métier, <span>créer des opportunités.</span>","Des ateliers pratiques de coupe et couture sont envisagés pour valoriser les savoir-faire.","Découvrir la formation","#services"],
     ["Agriculture & élevage • Aviculture","Préparer un élevage <span>avicole responsable.</span>","Notre projet d'élevage de poussins femelles et de poules pondeuses se construit progressivement.","Découvrir l'aviculture","#services"],
