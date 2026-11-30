@@ -1,0 +1,31 @@
+begin;
+create sequence if not exists public.erp_facture_num;
+create table if not exists public.erp_factures(id uuid primary key default gen_random_uuid(),numero text unique not null default ('SEMAD-FAC-'||to_char(current_date,'YYYY')||'-'||lpad(nextval('public.erp_facture_num')::text,8,'0')),client text not null,adresse text,objet text not null,quantite numeric not null check(quantite>0),prix numeric(18,2) not null check(prix>0),devise text not null check(devise in ('USD','CDF')),date_piece date not null default current_date,echeance date,statut text not null default 'Brouillon' check(statut in ('Brouillon','Validée')),auteur uuid not null default auth.uid(),total numeric generated always as (round(quantite*prix,2)) stored);
+create table if not exists public.erp_facture_paiements(id uuid primary key default gen_random_uuid(),facture_id uuid not null references public.erp_factures(id),montant numeric(18,2) not null check(montant>0),reference text not null,date_paiement date not null default current_date);
+alter table public.erp_factures enable row level security;
+alter table public.erp_facture_paiements enable row level security;
+revoke all on public.erp_factures,public.erp_facture_paiements from anon,authenticated;
+grant select on public.erp_factures,public.erp_facture_paiements to authenticated;
+grant insert(client,adresse,objet,quantite,prix,devise,echeance) on public.erp_factures to authenticated;
+grant usage on sequence public.erp_facture_num to authenticated;
+drop policy if exists facture_read on public.erp_factures;
+create policy facture_read on public.erp_factures for select to authenticated using(public.erp_compta_acces());
+drop policy if exists facture_insert on public.erp_factures;
+create policy facture_insert on public.erp_factures for insert to authenticated with check(public.erp_compta_acces() and auteur=auth.uid() and statut='Brouillon');
+drop policy if exists paiement_read on public.erp_facture_paiements;
+create policy paiement_read on public.erp_facture_paiements for select to authenticated using(public.erp_compta_acces());
+create or replace function public.erp_facture_valider(p_id uuid) returns void language plpgsql security definer set search_path='' as $$ begin
+if not coalesce(public.erp_agent_actif() and (public.erp_a_role('DG') or public.erp_a_role('ADMIN')),false) then raise exception 'Accès direction requis'; end if;
+update public.erp_factures set statut='Validée' where id=p_id and statut='Brouillon'; if not found then raise exception 'Facture indisponible'; end if;
+end $$;
+create or replace function public.erp_facture_payer(p_id uuid,p_montant numeric,p_reference text) returns void language plpgsql security definer set search_path='' as $$ declare t numeric; p numeric; begin
+if not coalesce(public.erp_compta_acces(),false) then raise exception 'Accès interdit'; end if;
+select total into t from public.erp_factures where id=p_id and statut='Validée' for update;
+if not found then raise exception 'Facture validée requise'; end if;
+select coalesce(sum(montant),0) into p from public.erp_facture_paiements where facture_id=p_id;
+if p_montant is null or p_montant<=0 or p_montant<>round(p_montant,2) or p_montant>t-p or coalesce(trim(p_reference),'')='' then raise exception 'Montant ou référence invalide'; end if;
+insert into public.erp_facture_paiements(facture_id,montant,reference) values(p_id,p_montant,trim(p_reference));
+end $$;
+revoke all on function public.erp_facture_valider(uuid),public.erp_facture_payer(uuid,numeric,text) from public,anon;
+grant execute on function public.erp_facture_valider(uuid),public.erp_facture_payer(uuid,numeric,text) to authenticated;
+commit;
