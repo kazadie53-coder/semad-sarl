@@ -8,6 +8,7 @@ const configs={
  'Transferts de stock':{type:'transferts'},
  'Ventes':{type:'ventes'},
  'Commandes clients':{type:'ventes'},
+ 'Encaissement commandes':{type:'encaissement'},
  'Partenariats':{type:'partenaires'},
  'Livraisons':{type:'livraisons'},
  'Coûts et marges':{type:'marges'}
@@ -50,17 +51,17 @@ window.circuitModule=function(module,panel){
  if(c.type==='partenaires'){
  const f=form(content),name=field(f,'Partenaire'),type=field(f,'Catégorie'),contact=field(f,'Contact'),phone=field(f,'Téléphone');contact.required=false;phone.required=false;submit(f,'Enregistrer le partenaire',()=>rpc('erp_circuit_ajouter_partenaire',{p_nom:name.value,p_type:type.value,p_contact:contact.value,p_telephone:phone.value}));
  for(const p of await read('erp_circuit_partenaires'))line(content,p.nom+' — '+p.type_partenaire+' — '+(p.contact||''));}
- if(c.type==='ventes'||c.type==='livraisons'){
+ if(c.type==='ventes'||c.type==='livraisons'||c.type==='encaissement'){
  const orders=await read('erp_circuit_commandes'),items=await read('erp_circuit_lignes');const partners=await read('erp_circuit_partenaires');
  if(c.type==='ventes'){
  const f=form(content),clientName=field(f,'Client'),civ=field(f,'Civilité','select',[['Monsieur','Monsieur'],['Madame','Madame'],['Entreprise','Entreprise']]),addr=field(f,'Adresse'),phone=field(f,'Téléphone'),partner=field(f,'Partenaire','select',[['','Sans partenaire'],...partners.map(p=>[p.id,p.nom])]);addr.required=false;phone.required=false;
  const lines=el('div',content);const add=()=>{if(lines.children.length>=10)return;const frow=form(lines),prod=selection(frow,'Produit',pOpts,x=>x.designation+' — '+num(x.prix)+' '+x.devise),qty=field(frow,'Quantité','number');btn(frow,'Retirer',()=>{if(lines.children.length>1)frow.remove()});frow.dataset.row='true';frow._product=prod;frow._quantity=qty};add();btn(content,'Ajouter un produit',add);
  submit(f,'Enregistrer la commande',()=>rpc('erp_circuit_commander',{p_client:clientName.value,p_civilite:civ.value,p_adresse:addr.value,p_telephone:phone.value,p_partenaire:partner.value||null,p_lignes:Array.from(lines.children).map(row=>({produit_id:row._product.value,quantite:Number(row._quantity.value)}))}));
  }
- el('h3',content,c.type==='livraisons'?'Bons de livraison':'Commandes et facturation');
- for(const o of orders.slice().reverse().slice(0,80)){const row=el('article',content);el('strong',row,o.numero+' — '+o.client+' — '+num(o.total)+' '+o.devise+' — '+o.statut);for(const l of items.filter(x=>x.commande_id===o.id))line(row,productName(l.produit_id)+' × '+num(l.quantite));
- if(o.statut==='Préparée'&&c.type==='ventes'){const modes=field(row,'Paiement effectivement reçu','select',[['CA','Espèces / Caisse'],['BQ','Banque']]);btn(row,'Valider paiement et facture',()=>rpc('erp_circuit_facturer',{p_commande:o.id,p_mode:modes.value}))}
- if(o.statut==='Payée'){line(row,'Paiement confirmé — marchandise à livrer');if(c.type==='livraisons')btn(row,'Confirmer la livraison',()=>rpc('erp_circuit_livrer',{p_commande:o.id}))}
+ el('h3',content,c.type==='livraisons'?'Bons de livraison':c.type==='encaissement'?'Commandes à encaisser':'Commandes commerciales');
+ for(const o of orders.filter(o=>c.type!=='encaissement'||o.statut==='Préparée').slice().reverse().slice(0,80)){const row=el('article',content);el('strong',row,o.numero+' — '+o.client+' — '+num(o.total)+' '+o.devise+' — '+o.statut);for(const l of items.filter(x=>x.commande_id===o.id))line(row,productName(l.produit_id)+' × '+num(l.quantite));
+ if(o.statut==='Préparée'&&c.type==='encaissement'){const modes=field(row,'Paiement effectivement reçu','select',[['CA','Espèces / Caisse'],['BQ','Banque']]);btn(row,'Valider paiement et facture',()=>rpc('erp_circuit_facturer',{p_commande:o.id,p_mode:modes.value}))}
+ if(o.statut==='Préparée'&&c.type==='ventes')line(row,'Commande préparée — en attente de paiement à la caisse');if(o.statut==='Payée'){line(row,'Paiement confirmé — marchandise à livrer');if(c.type==='livraisons')btn(row,'Confirmer la livraison',()=>rpc('erp_circuit_livrer',{p_commande:o.id}))}
  if(o.statut==='Livrée')line(row,'Livraison effectuée '+new Date(o.livree_le).toLocaleString('fr-FR'));
  }}
  if(c.type==='marges'){
