@@ -17,6 +17,15 @@ const el=(tag,parent,text)=>{const n=document.createElement(tag);if(text!==undef
 function field(form,title,kind,opts){const l=el('label',form,title);const n=el(opts?'select':'input',l);if(opts)for(const [v,t] of opts)n.add(new Option(t,v));else n.type=kind||'text';if(kind==='number'){n.step='0.01';n.min='0.01'}n.required=true;return n}
 function btn(p,label,fn){const b=el('button',p,label);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){const m=p.closest('section')?.querySelector('.circuit-status');if(m)m.textContent=e.message;else alert(e.message)}finally{b.disabled=false}};return b}
 const num=x=>Number(x||0).toLocaleString('fr-FR',{maximumFractionDigits:2});
+function printDoc(title,reference,infos,items){
+const w=window.open('','_blank');if(!w)throw Error('Autorisez les fenêtres pop-up pour l’aperçu');
+const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const logo=new URL('../logo-semad.png',location.href).href;
+const rows=items.map((x,i)=>'<tr><td>'+String(i+1)+'</td><td>'+safe(x.description)+'</td><td>'+safe(x.quantite)+'</td></tr>').join('');
+const meta=infos.map(x=>'<p><strong>'+safe(x[0])+' : </strong>'+safe(x[1])+'</p>').join('');
+w.document.open();w.document.write('<!doctype html><html lang="fr"><meta charset="utf-8"><title>'+safe(title)+'</title><style>body{font:14px Arial;margin:45px;color:#102b4b}header{display:flex;align-items:center;border-bottom:3px solid #c5a45e;padding-bottom:18px;gap:15px}header img{width:78px}table{width:100%;border-collapse:collapse;margin:20px 0}td,th{border:1px solid #b6c0cd;padding:10px;text-align:left}th{background:#102b4b;color:white}button{padding:12px 20px;background:#102b4b;color:white;border:0;cursor:pointer}@media print{button{display:none}}</style><button onclick="window.print()">Imprimer</button><header><img src="'+logo+'"><div><h2>SEMAD SARL</h2><p>SAINT ÉTIENNE MWAMBA DÉVELOPPEMENT — RDC</p></div></header><h1>'+safe(title)+'</h1><p><strong>Référence : '+safe(reference)+'</strong></p>'+meta+'<table><thead><tr><th>N°</th><th>Désignation</th><th>Quantité</th></tr></thead><tbody>'+rows+'</tbody></table><p>Établi par le service concerné — contrôle et signature</p></html>');w.document.close()
+}
+
 window.circuitModule=function(module,panel){
  const c=configs[module];if(!c)return false;
  const root=el('section',panel);root.className='circuit-module';
@@ -47,7 +56,7 @@ window.circuitModule=function(module,panel){
  if(c.type==='transferts'){
  const f=form(content);const p=selection(f,'Produit',pOpts,x=>x.designation),route=field(f,'Transfert','select',[['PRODUCTION,CENTRAL','Production → Magasin central'],['CENTRAL,VENTE','Magasin central → Vente']]),q=field(f,'Quantité à transférer','number');
  submit(f,'Demander un transfert',()=>rpc('erp_circuit_demander_transfert',{p_produit:p.value,p_de:route.value.split(',')[0],p_vers:route.value.split(',')[1],p_quantite:Number(q.value)}));
- const transfers=await read('erp_circuit_transferts');el('h3',content,'Transferts et réceptions');for(const t of transfers.slice().reverse().slice(0,60)){const row=el('div',content);row.style.cssText='padding:8px;border-bottom:1px solid #ddd';line(row,t.reference+' — '+productName(t.produit_id)+' — '+num(t.quantite)+' — '+t.de_lieu+' → '+t.vers_lieu+' — '+t.statut);if(t.statut==='En attente')btn(row,'Confirmer réception réelle',()=>rpc('erp_circuit_receptionner',{p_id:t.id}))}}
+ const transfers=await read('erp_circuit_transferts');el('h3',content,'Transferts et réceptions');for(const t of transfers.slice().reverse().slice(0,60)){const row=el('div',content);row.style.cssText='padding:8px;border-bottom:1px solid #ddd';line(row,t.reference+' — '+productName(t.produit_id)+' — '+num(t.quantite)+' — '+t.de_lieu+' → '+t.vers_lieu+' — '+t.statut);btn(row,'Bon de transfert / Imprimer',()=>printDoc('BON DE TRANSFERT',t.reference,[['Origine',t.de_lieu],['Destination',t.vers_lieu],['Statut',t.statut]], [{description:productName(t.produit_id),quantite:num(t.quantite)}]));if(t.statut==='En attente')btn(row,'Confirmer réception réelle',()=>rpc('erp_circuit_receptionner',{p_id:t.id}))}}
  if(c.type==='partenaires'){
  const f=form(content),name=field(f,'Partenaire'),type=field(f,'Catégorie'),contact=field(f,'Contact'),phone=field(f,'Téléphone');contact.required=false;phone.required=false;submit(f,'Enregistrer le partenaire',()=>rpc('erp_circuit_ajouter_partenaire',{p_nom:name.value,p_type:type.value,p_contact:contact.value,p_telephone:phone.value}));
  for(const p of await read('erp_circuit_partenaires'))line(content,p.nom+' — '+p.type_partenaire+' — '+(p.contact||''));}
@@ -60,7 +69,7 @@ window.circuitModule=function(module,panel){
  }
  el('h3',content,c.type==='livraisons'?'Bons de livraison':c.type==='encaissement'?'Commandes à encaisser':'Commandes commerciales');
  for(const o of orders.filter(o=>c.type!=='encaissement'||o.statut==='Préparée').slice().reverse().slice(0,80)){const row=el('article',content);el('strong',row,o.numero+' — '+o.client+' — '+num(o.total)+' '+o.devise+' — '+o.statut);for(const l of items.filter(x=>x.commande_id===o.id))line(row,productName(l.produit_id)+' × '+num(l.quantite));
- if(o.statut==='Préparée'&&c.type==='encaissement'){const modes=field(row,'Paiement effectivement reçu','select',[['CA','Espèces / Caisse'],['BQ','Banque']]);btn(row,'Valider paiement et facture',()=>rpc('erp_circuit_facturer',{p_commande:o.id,p_mode:modes.value}))}
+ btn(row,'Bon de commande / Imprimer',()=>printDoc('BON DE COMMANDE',o.numero,[['Client',o.client],['Statut',o.statut]],items.filter(x=>x.commande_id===o.id).map(x=>({description:productName(x.produit_id),quantite:num(x.quantite)}))));if(o.statut==='Livrée')btn(row,'Bon de livraison / Imprimer',()=>printDoc('BON DE LIVRAISON',o.numero,[['Client',o.client],['Date de livraison',new Date(o.livree_le).toLocaleDateString('fr-FR')]],items.filter(x=>x.commande_id===o.id).map(x=>({description:productName(x.produit_id),quantite:num(x.quantite)}))));if(o.statut==='Préparée'&&c.type==='encaissement'){const modes=field(row,'Paiement effectivement reçu','select',[['CA','Espèces / Caisse'],['BQ','Banque']]);btn(row,'Valider paiement et facture',()=>rpc('erp_circuit_facturer',{p_commande:o.id,p_mode:modes.value}))}
  if(o.statut==='Préparée'&&c.type==='ventes')line(row,'Commande préparée — en attente de paiement à la caisse');if(o.statut==='Payée'){line(row,'Paiement confirmé — marchandise à livrer');if(c.type==='livraisons')btn(row,'Confirmer la livraison',()=>rpc('erp_circuit_livrer',{p_commande:o.id}))}
  if(o.statut==='Livrée')line(row,'Livraison effectuée '+new Date(o.livree_le).toLocaleString('fr-FR'));
  }}
