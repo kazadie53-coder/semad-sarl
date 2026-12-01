@@ -128,6 +128,7 @@ begin
  select jsonb_build_object(
  'facture',to_jsonb(f),
  'commande',snapshot,
+ 'lignes_commande',coalesce((select jsonb_agg(to_jsonb(l)) from public.erp_circuit_lignes l join public.erp_circuit_commandes c on c.id=l.commande_id where c.facture_id=p_id),'[]'::jsonb),
  'paiements',coalesce((select jsonb_agg(to_jsonb(p)) from public.erp_facture_paiements p where p.facture_id=p_id),'[]'::jsonb),
  'ecritures',coalesce((select jsonb_agg(to_jsonb(e)) from public.erp_compta_ecritures e
   where e.id=f.ecriture_id or e.reference=f.numero
