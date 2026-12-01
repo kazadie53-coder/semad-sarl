@@ -24,7 +24,7 @@ const TYPES=[
 ];
 const $=(tag,parent,content)=>{const n=document.createElement(tag);if(content!==undefined)n.textContent=content;parent.append(n);return n};
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function button(parent,title,click){const b=$('button',parent,title);b.type='button';b.onclick=async()=>{b.disabled=true;try{await click()}catch(e){throw e}finally{b.disabled=false}};return b}
+function button(parent,title,click){const b=$('button',parent,title);b.type='button';b.onclick=async()=>{b.disabled=true;try{await click()}catch(e){const status=parent.closest('.semad-flux')?.previousElementSibling;if(status)status.textContent='Action impossible : '+e.message;else alert(e.message)}finally{b.disabled=false}};return b}
 function pick(parent,label,items){const l=$('label',parent,label);const e=$('select',l);e.required=true;for(const [v,t] of items)e.add(new Option(t,v));return e}
 window.erpInterdepartement=function(host,client,profile,options={}){
  if(!client){$('p',host,'Connexion ERP indisponible. Reconnectez-vous.');return}
@@ -54,7 +54,7 @@ window.erpInterdepartement=function(host,client,profile,options={}){
  const refresh=button(box,'Actualiser les dossiers',()=>load());
  let depts=[],rows=[],events=[];
  const depName=id=>depts.find(d=>d.id===id)?.nom||'Département';
- const setter=()=>{const x=TYPES[Number(templatePick.value)];nt.value=x[1];if(!titleInput.value)titleInput.placeholder='Objet : '+x[1];const dest=depts.find(d=>d.id!==orig&&norm(x[2].split('→')[1]||'').split(' ')[0]&&norm(d.nom).includes(norm(x[2].split('→')[1]).trim().split(' ')[0]));if(dest)dep.value=dest.id};
+ const setter=()=>{const x=TYPES[Number(templatePick.value)];nt.value=x[1];if(!titleInput.value)titleInput.placeholder='Objet : '+x[1];const target=norm((x[2].split('→')[1]||'').trim()).split(' ')[0];const dest=target?depts.find(d=>d.id!==orig&&norm(d.nom).includes(target)):null;if(dest)dep.value=dest.id};
  templatePick.addEventListener('change',setter);
  async function rpc(name,args){const {data,error}=await client.rpc(name,args);if(error)throw Error(error.message);return data}
  async function load(){status.textContent='Synchronisation des services…';try{
