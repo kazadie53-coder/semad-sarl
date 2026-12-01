@@ -17,8 +17,7 @@ create table if not exists public.erp_interdepartement_dossiers (
  echeance date,
  cree_le timestamptz not null default now(),
  termine_le timestamptz,
- modifie_le timestamptz not null default now(),
- check (departement_origine <> departement_courant)
+ modifie_le timestamptz not null default now()
 );
 
 create table if not exists public.erp_interdepartement_etapes (
