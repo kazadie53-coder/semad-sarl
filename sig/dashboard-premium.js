@@ -13,12 +13,13 @@ window.sigPremiumRender=function(rows,department,departments,openView,onRefresh)
  const status={total:data.length,open:data.filter(r=>r.statut==='Ouvert').length,progress:data.filter(r=>r.statut==='En cours').length,closed:data.filter(closed).length,overdue:data.filter(overdue).length};
  const activeDeps=departments.filter(d=>data.some(r=>r.service===d)).length;
  const main=node('div',root,null,'sig-dashboard');
+ if(department){const detail=node('section',main,null,'sig-department-details');window.sigDepartmentDetail?.(detail,department,rows,window.sigCircuitClient?.());}
  const top=node('div',main,null,'sig-overview-head');const title=node('div',top,null,'sig-head-title');node('span',title,'▥','sig-head-mark');const h=node('div',title);node('h1',h,'Tableau de bord stratégique');node('p',h,'Pilotage global des activités de SEMAD SARL'+(department?' — '+department:''));
  const actions=node('div',top,null,'sig-head-actions');const clock=node('div',actions,null,'sig-sync-box');node('span',clock,'Actualisation du registre SIG');node('strong',clock,now.toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}));
  function action(txt,cls,fn){const b=node('button',actions,txt,cls);b.type='button';b.onclick=fn}
  action('⟳ Actualiser','',onRefresh);
- action('▣ Exporter PDF','sig-pdf-btn',()=>window.print());
- action('▤ Rapport mensuel','sig-report-btn',()=>{document.title='SIG-SEMAD | Rapport '+now.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});window.print()});
+ action('▣ Exporter PDF','sig-pdf-btn',()=>window.sigExportReport?.('full',rows,department));
+ action('▤ Rapport mensuel','sig-report-btn',()=>window.sigExportReport?.('monthly',rows,department));
  const cards=node('div',main,null,'sig-kpis');
  const kpis=[['▣','Total des dossiers',status.total,'',''],['▤','Dossiers ouverts',status.open,'green',''],['⚙','Dossiers en cours',status.progress,'blue',''],['✓','Dossiers clôturés',status.closed,'green',''],['◷','Dossiers en retard',status.overdue,'red',''],['♧','Départements actifs',activeDeps+' / '+departments.length,'purple','']];
  for(const [icon,label,value,tone] of kpis){const card=node('div',cards,null,'sig-kpi '+tone);const top=node('div',card,null,'sig-kpi-top');node('span',top,icon,'sig-kpi-icon');node('span',top,label);node('div',card,value,'sig-kpi-value');node('div',card,'Source : dossiers SIG','sig-kpi-sub')}
