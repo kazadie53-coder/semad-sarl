@@ -123,3 +123,43 @@ body>header .sig-portal:hover{background:#ffffff1a}
 @media(max-width:760px){body>header{min-height:72px;padding:9px 14px}body>header img{width:49px;height:49px}body>header .sig-brand strong{font-size:17px}body>header .sig-account{display:none}#sidebar{position:relative;top:auto;max-height:none}#content{padding:15px}.sig-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sig-overview-head{align-items:flex-start}.sig-head-title h1{font-size:22px}.sig-head-actions button{padding:10px}.sig-kpi-strip{grid-template-columns:1fr 1fr}.sig-kpi-strip-item{border:0;border-bottom:1px solid #ffffff3b}.sig-pane-split{grid-template-columns:120px minmax(0,1fr)}.sig-donut{height:120px;width:120px}}
 @media(max-width:440px){.sig-kpis{grid-template-columns:1fr 1fr;gap:7px}.sig-kpi{padding:12px 10px}.sig-kpi-value{font-size:24px}.sig-pane-split{display:grid;grid-template-columns:1fr;justify-items:center}.sig-legend{width:100%}}
 @media print{body>header,#sidebar,#msg,.sig-head-actions,#navtoggle{display:none!important}#app{display:block!important}#content{padding:5mm}.sig-dashboard{gap:10px}.sig-kpis{grid-template-columns:repeat(3,1fr)}.sig-kpi{print-color-adjust:exact;-webkit-print-color-adjust:exact}.sig-layout{grid-template-columns:1fr 1fr}.sig-bottom-right{grid-column:2;grid-row:2/4}.sig-bottom-left{grid-column:1;grid-row:2}.sig-bottom-mid{grid-column:1;grid-row:3}.sig-kpi-strip{print-color-adjust:exact;-webkit-print-color-adjust:exact}.sig-pane-head{print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:A4 landscape;margin:10mm}}
+
+/* Vue d'un département : situation SIG et synthèse ERP, sans créer de dossiers fictifs */
+.sig-department-details{background:#fff;border:1px solid #dce5ef;border-radius:13px;padding:18px 20px;box-shadow:0 3px 12px #0e29451c}
+.sig-dept-title h2{font-size:20px;color:#082a55;margin:0}
+.sig-dept-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.sig-dept-stat{background:#eef4fa;border-radius:9px;padding:12px;color:#0b315c}
+.sig-dept-stat span{font-size:12px;display:block}
+.sig-dept-stat strong{font-size:25px;display:block;margin-top:5px}
+.sig-dept-columns{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.sig-dept-columns .sig-pane{padding:16px;box-shadow:none}
+.sig-dept-columns .sig-pane h3{font-size:15px;color:#082a55;margin:0 0 12px;border-bottom:2px solid #c7a352;padding-bottom:9px}
+.sig-dept-row{border-bottom:1px solid #e8edf3;padding:9px 2px;font-size:12px}
+.sig-dept-row strong{display:block}
+.sig-dept-row small{display:block;margin-top:3px}
+/* Document institutionnel, différent de la capture du tableau de bord. */
+#sigPrintReport{display:none}
+@media(max-width:760px){.sig-dept-summary{grid-template-columns:1fr 1fr}.sig-dept-columns{grid-template-columns:1fr}}
+@media print{
+ body:has(#sigPrintReport) > header,body:has(#sigPrintReport) > main,body:has(#sigPrintReport) > #msg{display:none!important}
+ body:has(#sigPrintReport) > #sigPrintReport{display:block!important}
+ #sigPrintReport{font:10pt Arial,sans-serif;color:#102b4b;background:white;margin:0;padding:0}
+ #sigPrintReport .sig-print-header{display:flex!important;align-items:center;gap:13px;border-bottom:3px solid #c49c42;padding:0 0 12px;margin-bottom:18px;position:static;min-height:0;background:white;box-shadow:none;color:#102b4b}
+ #sigPrintReport .sig-print-header img{height:62px;width:62px;object-fit:contain}
+ #sigPrintReport .sig-print-header strong{font-size:18pt}
+ #sigPrintReport .sig-print-header p{margin:3px 0}
+ #sigPrintReport h1{font-size:20pt;margin:14px 0 10px}
+ #sigPrintReport h2{font-size:12pt;color:#0c3159;border-bottom:1px solid #c49c42;padding-bottom:6px;margin:19px 0 9px}
+ #sigPrintReport .sig-print-meta{font-size:9pt;color:#526477;margin:5px 0}
+ #sigPrintReport .sig-print-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:18px}
+ #sigPrintReport .sig-print-stats>div{border:1px solid #ccd8e5;padding:9px;background:#f0f5fb;border-radius:5px}
+ #sigPrintReport .sig-print-stats span{display:block;font-size:8pt}
+ #sigPrintReport .sig-print-stats strong{display:block;font-size:18pt;margin-top:6px}
+ #sigPrintReport table{border-collapse:collapse;width:100%;margin:8px 0 15px;font-size:9pt}
+ #sigPrintReport th,#sigPrintReport td{border:1px solid #b5c3d3;padding:8px;text-align:left}
+ #sigPrintReport th{background:#0d335c!important;color:white!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #sigPrintReport tr{break-inside:avoid}
+ #sigPrintReport .sig-print-entry{padding:5px 0;border-bottom:1px solid #edf0f4;font-size:9pt}
+ #sigPrintReport .sig-print-legal{border-top:1px solid #c49c42;margin-top:22px;padding-top:8px;font-size:8pt;color:#657588}
+ @page{size:A4 portrait;margin:12mm}
+}
