@@ -82,14 +82,14 @@ begin
  if tg_op='INSERT' then
   perform public.erp_message_interne_ajouter(dest,'EFLOW',new.demande_id,'Validation à traiter',
    'Demande '||ref||' — votre signature ou validation est demandée','VALIDATION_ASSIGNEE',
-   'validation:'||new.id::text||':attribuee');
+   'validation:'||new.demande_id::text||':'||coalesce(to_jsonb(new)->>'ordre','0')||':attribuee');
  else
   state_old:=coalesce(to_jsonb(old)->>'statut','');
   if state_new is distinct from state_old then
    select d.demandeur_id into demandeur from public.erp_demandes d where d.id=new.demande_id;
    perform public.erp_message_interne_ajouter(demandeur,'EFLOW',new.demande_id,'Décision sur votre demande',
     'Dossier '||ref||' — décision : '||state_new,'VALIDATION_DECISION',
-    'validation:'||new.id::text||':statut:'||state_new);
+    'validation:'||new.demande_id::text||':'||coalesce(to_jsonb(new)->>'ordre','0')||':statut:'||state_new);
   end if;
  end if;
  return new;
@@ -110,7 +110,7 @@ begin
  select d.demandeur_id into demandeur from public.erp_demandes d where d.id=new.demande_id;
  perform public.erp_message_interne_ajouter(demandeur,'PO',new.demande_id,'Purchase Order '+po_num,
   'Le bon de commande '||po_num||' est au statut : '||state_new,'PO_STATUT',
-  'po:'||new.id::text||':statut:'||state_new);
+  'po:'||coalesce(to_jsonb(new)->>'id',new.demande_id::text)||':statut:'||state_new);
  return new;
 end $$;
 revoke all on function public.erp_comm_demande(),public.erp_comm_validation(),public.erp_comm_po() from public,anon,authenticated;
