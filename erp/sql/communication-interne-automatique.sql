@@ -67,6 +67,19 @@ begin
     title||' — nouveau statut : '||new_state,'DEMANDE_STATUT',
     'demande:'||new.id::text||':statut:'||new_state);
   end if;
+  -- Dès que la demande atteint une nouvelle étape, seul le signataire actif est averti.
+  if new_state='En validation' and
+    ((to_jsonb(old)->>'etape_actuelle') is distinct from (to_jsonb(new)->>'etape_actuelle')
+      or old_state is distinct from new_state) then
+   for dest in select v.signataire_id as id,v.ordre from public.erp_validations v
+    where v.demande_id=new.id and v.ordre=new.etape_actuelle and
+      v.statut not in ('Validé','Rejeté')
+   loop
+    perform public.erp_message_interne_ajouter(dest.id,'EFLOW',new.id,
+     'Validation à traiter',title||' — votre validation est maintenant attendue',
+     'VALIDATION_ACTIVE','validation:'||new.id::text||':'||dest.ordre::text||':attribuee');
+   end loop;
+  end if;
  end if;
  return new;
 end $$;
@@ -80,9 +93,13 @@ begin
  ref:=coalesce(to_jsonb(new)->>'demande_id','Dossier');
  state_new:=coalesce(to_jsonb(new)->>'statut','');
  if tg_op='INSERT' then
-  perform public.erp_message_interne_ajouter(dest,'EFLOW',new.demande_id,'Validation à traiter',
-   'Demande '||ref||' — votre signature ou validation est demandée','VALIDATION_ASSIGNEE',
-   'validation:'||new.demande_id::text||':'||coalesce(to_jsonb(new)->>'ordre','0')||':attribuee');
+  -- Ne pas avertir les signataires des étapes futures.
+  if exists(select 1 from public.erp_demandes d where d.id=new.demande_id
+    and d.statut='En validation' and d.etape_actuelle=new.ordre) then
+   perform public.erp_message_interne_ajouter(dest,'EFLOW',new.demande_id,'Validation à traiter',
+    'Demande '||ref||' — votre signature ou validation est demandée','VALIDATION_ASSIGNEE',
+    'validation:'||new.demande_id::text||':'||coalesce(to_jsonb(new)->>'ordre','0')||':attribuee');
+  end if;
  else
   state_old:=coalesce(to_jsonb(old)->>'statut','');
   if state_new is distinct from state_old then
