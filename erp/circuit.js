@@ -34,7 +34,7 @@ window.circuitModule=function(module,panel){
  const content=el('div',root);
  (async()=>{const client=window.getCircuitClient?.();if(!client)throw Error('Connexion ERP indisponible');
  async function rpc(name,args){const {data,error}=await client.rpc(name,args);if(error)throw error;stat.textContent='Opération enregistrée';await draw();return data}
- async function read(table,cols='*'){const {data,error}=await client.from(table).select(cols).limit(300);if(error)throw error;return data||[]}
+ async function read(table,cols='*'){const all=[];const pageSize=500;for(let offset=0;offset<5000;offset+=pageSize){const {data,error}=await client.from(table).select(cols).range(offset,offset+pageSize-1);if(error)throw error;const rows=data||[];all.push(...rows);if(rows.length<pageSize)return all}throw Error('Trop de données pour afficher un total fiable dans '+table+'. Utilisez un rapport paginé.');}
  function line(p,text){return el('p',p,text)}
  function form(p){const f=el('form',p);f.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px';return f}
  function submit(f,label,cb){const b=el('button',f,label);b.className='primary';f.onsubmit=async ev=>{ev.preventDefault();b.disabled=true;stat.textContent='Enregistrement…';try{await cb()}catch(err){stat.textContent=err.message}finally{b.disabled=false}}}
