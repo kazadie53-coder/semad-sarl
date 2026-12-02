@@ -15,7 +15,10 @@ IF coalesce(trim(p_title),'')='' OR coalesce(trim(p_lesson),'')='' OR p_active I
 IF jsonb_array_length(p_questions)<1 THEN RAISE EXCEPTION 'Questionnaire vide'; END IF;
 FOR q IN SELECT value FROM jsonb_array_elements(p_questions) LOOP
 IF coalesce(trim(q->>'question'),'')='' OR jsonb_typeof(q->'options') IS DISTINCT FROM 'array' OR coalesce(q->>'correct','') !~ '^[0-9]+$' THEN RAISE EXCEPTION 'Question invalide'; END IF;
-IF jsonb_array_length(q->'options')<2 OR (q->>'correct')::integer>=jsonb_array_length(q->'options') THEN RAISE EXCEPTION 'Réponse invalide'; END IF;
+IF coalesce(q->>'type','QCM') IN ('QCM','Mise en situation') AND jsonb_array_length(q->'options')<>5 THEN RAISE EXCEPTION 'Un QCM ou une mise en situation doit comporter exactement cinq propositions'; END IF;
+IF coalesce(q->>'type','QCM')='Vrai/Faux' AND (jsonb_array_length(q->'options')<>2 OR q->'options'<>'["Vrai","Faux"]'::jsonb) THEN RAISE EXCEPTION 'Une question Vrai/Faux doit comporter les choix Vrai et Faux'; END IF;
+IF coalesce(q->>'type','QCM') NOT IN ('QCM','Mise en situation','Vrai/Faux') THEN RAISE EXCEPTION 'Type de question invalide'; END IF;
+IF (q->>'correct')::integer>=jsonb_array_length(q->'options') THEN RAISE EXCEPTION 'Réponse invalide'; END IF;
 END LOOP;
 LOCK TABLE public.erp_learning_courses IN SHARE ROW EXCLUSIVE MODE;
 IF p_id IS NULL THEN SELECT coalesce(max(id),0)+1 INTO n FROM public.erp_learning_courses; INSERT INTO public.erp_learning_courses VALUES(n,p_title,p_lesson,p_questions,p_active);
