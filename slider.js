@@ -3,14 +3,14 @@
   'use strict';
   const slides = [
     ["Bienvenue • SEMAD SARL • RDC","Construire aujourd'hui <span>les opportunités de demain.</span>","Une ambition congolaise fondée sur la confiance, l'excellence et le développement, au service des projets et des communautés.","Découvrir notre société","#apropos"],
-    ["Formation professionnelle • Informatique","Développer les compétences <span>numériques de demain.</span>","Notre projet de formation en informatique favorise l'apprentissage pratique et l'employabilité.","Découvrir la formation","#services"],
-    ["Formation professionnelle • Coupe et couture","Apprendre un métier, <span>créer des opportunités.</span>","Des ateliers pratiques de coupe et couture sont envisagés pour valoriser les savoir-faire.","Découvrir la formation","#services"],
-    ["Agriculture & élevage • Aviculture","Préparer un élevage <span>avicole responsable.</span>","Notre projet d'élevage de poussins femelles et de poules pondeuses se construit progressivement.","Découvrir l'aviculture","#services"],
-    ["Agriculture • Culture du maïs","Cultiver la terre, <span>préparer l'avenir.</span>","Des projets de culture du maïs pour contribuer à la production alimentaire locale.","Découvrir nos projets","#services"],
-    ["Commerce • Équipements de protection","Des équipements adaptés <span>aux exigences du terrain.</span>","Commerce envisagé d'EPI : casques, gilets, chaussures de sécurité et accessoires.","Découvrir le commerce","#services"],
-    ["Sécurité & gardiennage • Département sécurité","Protéger les personnes, <span>les biens et les installations.</span>","Découvrez notre projet de département Sécurité & Gardiennage : surveillance, contrôle des accès et prévention des risques, sous réserve des autorisations requises.","Découvrir la sécurité","#services"]
+    ["Formation professionnelle • Informatique","Développer les compétences <span>numériques de demain.</span>","Notre programme de formation en informatique favorise l'apprentissage pratique et l'employabilité.","Découvrir la formation","#services"],
+    ["Formation professionnelle • Coupe et couture","Apprendre un métier, <span>créer des opportunités.</span>","Les formations pratiques de coupe et couture valorisent les savoir-faire.","Découvrir la formation","#services"],
+    ["Agriculture & élevage • Aviculture","Développer une filière <span>avicole responsable.</span>","L’aviculture et l’élevage de poules pondeuses font partie des domaines d’activité de SEMAD SARL.","Découvrir l'aviculture","#services"],
+    ["Agriculture • Culture du maïs","Cultiver la terre, <span>préparer l'avenir.</span>","La culture du maïs figure parmi nos domaines de production agricole.","Découvrir nos projets","#services"],
+    ["Commerce • Équipements de protection","Des équipements adaptés <span>aux exigences du terrain.</span>","Commerce et approvisionnement en EPI : casques, gilets, chaussures de sécurité et accessoires.","Découvrir le commerce","#services"],
+    ["Sécurité & gardiennage • Département sécurité","Protéger les personnes, <span>les biens et les installations.</span>","Découvrez les solutions de sécurité et gardiennage proposées par SEMAD : surveillance, contrôle des accès et prévention des risques.","Découvrir la sécurité","#services"]
 ,
-    ["Transport • Biens et personnes","Faciliter la mobilité, <span>rapprocher les opportunités.</span>","Développement de solutions de transport routier de marchandises et de personnes.","Découvrir le transport","#services"]
+    ["Transport • Biens et personnes","Faciliter la mobilité, <span>rapprocher les opportunités.</span>","Solutions de transport routier de marchandises et de personnes.","Découvrir le transport","#services"]
   ];
   // Photographies illustratives par activité, affichées en fond et dans le cercle.
   const photos = [
