@@ -55,11 +55,230 @@ main>p:last-child a{font-weight:700;text-decoration:none}
 .admin-section-body{padding-top:16px;margin-top:16px;border-top:1px solid #e3eaf2}
 .admin-section-body[hidden]{display:none!important}
 #dashboard>.card:has(.section-toggle[aria-expanded="false"]){padding-bottom:24px}
-</style></head><body><header><img class="brand-mark" src="../logo-semad.png" alt="Logo SEMAD SARL"><div><h1>SEMAD SARL</h1><p>Direction générale · Centre d’administration</p></div><span class="brand-tag">Espace sécurisé</span></header><main><section id="setup" class="card hidden"><h2>Configuration en attente</h2><p>La connexion sécurisée doit être activée par la direction de SEMAD SARL dans Supabase. Aucun mot de passe ni jeton GitHub ne doit être saisi sur cette page tant que la configuration n'est pas terminée.</p><p>Consultez le fichier <code>admin/INSTALLATION.md</code> dans le dépôt pour terminer l'installation.</p></section><section id="login" class="card hidden"><h2>Connexion administrateur</h2><label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="username"><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password"><button id="signin">Se connecter</button><p id="login-status" role="status"></p></section><section id="dashboard" class="hidden"><div class="card"><h2>Tableau de bord administratif</h2><p class="muted">Pilotage du site officiel, publications, recrutement, demandes et opérations internes.</p><nav aria-label="Accès rapide administration" class="quick-nav"><a href="#admin-interne">Gestion interne</a><a href="#admin-audience">Audience et référencement</a><a href="#admin-actualites">Actualités</a><a href="#admin-offres">Offres d’emploi</a><a href="#admin-candidatures">Candidatures</a><a href="../#emplois" target="_blank" rel="noopener noreferrer">Voir les offres sur le site</a><a href="../#actualites" target="_blank" rel="noopener noreferrer">Voir les actualités</a></nav><p id="who"></p><button class="secondary" id="signout">Se déconnecter</button></div><div class="card"><h2 id="admin-interne">Gestion interne de SEMAD SARL</h2><p class="muted">Registre réservé aux administrateurs : courriers, documents, finances, personnel et activités. Ne saisissez pas de données sensibles avant activation et vérification des droits.</p><p id="internal-status" role="status"></p><form id="internal-form" class="hidden"><label for="internal-category">Registre</label><select id="internal-category"><option>Courrier</option><option>Document</option><option>Finance</option><option>Personnel</option><option>Activité</option></select><label for="internal-title">Objet ou référence</label><input id="internal-title" required maxlength="200"><label for="internal-date">Date</label><input id="internal-date" type="date" required><label for="internal-notes">Observations</label><textarea id="internal-notes"></textarea><button>Enregistrer</button></form><button id="internal-refresh" class="secondary">Actualiser le registre</button><div id="internal-list"></div></div><div class="card"><h2 id="admin-audience">Audience et référencement</h2><p>Consultez les statistiques réelles de visibilité dans Google Search Console : clics, impressions, requêtes, pays et pages.</p><p><a href="https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fkazadie53-coder.github.io%2Fsemad-sarl%2F" target="_blank" rel="noopener noreferrer">Ouvrir les statistiques Google</a></p><p class="muted">Ces données concernent la recherche Google, et non l’ensemble des visites du site.</p></div><div class="card"><h2 id="admin-actualites">Publier une actualité</h2><label for="title">Titre</label><input id="title" maxlength="200"><label for="date">Date</label><input id="date" type="date"><label for="photo">Photo (JPG, PNG ou WebP — 5 Mo maximum)</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><label for="image-url">Ou adresse URL d’une photo</label><input id="image-url" type="url" placeholder="https://..."><label for="video-file">Vidéo depuis votre ordinateur (MP4, 50 Mo maximum)</label><input id="video-file" type="file" accept="video/mp4"><label for="video-url">Ou lien YouTube (facultatif)</label><input id="video-url" type="url" placeholder="https://www.youtube.com/watch?v=..."><label for="summary">Résumé</label><textarea id="summary"></textarea><label for="content">Contenu</label><textarea id="content"></textarea><button id="save">Publier</button><button class="secondary" id="clear">Nouvelle publication</button><p id="publish-status" role="status"></p></div><div class="card"><h2 id="admin-offres">Publier une offre d'emploi</h2><p class="muted">Les offres sont publiées dans la rubrique Recrutement du site.</p><label for="job-title">Intitulé du poste</label><input id="job-title" maxlength="180" placeholder="Ex. Agent commercial"><label for="job-location">Lieu de travail</label><input id="job-location" placeholder="Ex. Kolwezi"><label for="job-contract">Type de contrat</label><select id="job-contract"><option>CDD</option><option>CDI</option><option>Stage</option><option>Consultance</option><option>Autre</option></select><label for="job-deadline">Date limite</label><input id="job-deadline" type="date"><label for="job-missions">Missions principales</label><textarea id="job-missions"></textarea><label for="job-requirements">Profil et conditions</label><textarea id="job-requirements"></textarea><label for="job-apply">Comment postuler ?</label><textarea id="job-apply" placeholder="Adresse de candidature, documents à fournir, instructions…"></textarea><button type="button" class="secondary" id="job-preview-button">Aperçu avant publication</button><button id="job-save">Publier l'offre</button><button class="secondary" id="job-clear">Nouvelle offre</button><p id="job-status" role="status"></p><section id="job-preview" class="preview-box hidden" aria-live="polite"><h3>Aperçu de l’offre (non publiée)</h3><div id="job-preview-content"></div></section></div><div class="card"><h2>Offres d'emploi enregistrées</h2><p id="jobs-summary" class="muted" role="status"></p><div id="jobs"></div></div><div class="card"><h2 id="admin-candidatures">Candidatures reçues</h2><p class="muted">Dossiers et CV accessibles uniquement aux administrateurs. Les candidatures envoyées actuellement par FormSubmit arrivent par e-mail et ne figurent pas ici. Cet espace affichera uniquement les candidatures enregistrées directement dans Supabase après activation de cette connexion.</p><button class="secondary" id="applications-refresh">Actualiser les candidatures</button><p id="applications-status" role="status"></p><div id="applications"></div></div><div class="card"><h2>Demandes commerciales</h2><button id="requests-refresh" class="secondary">Actualiser les demandes</button><button id="requests-export" class="secondary">Exporter CSV (Excel)</button><p id="requests-stats"></p><label>Filtrer par statut<select id="requests-filter-status"><option value="">Tous les statuts</option></select></label><label>Filtrer par service<select id="requests-filter-service"><option value="">Tous les services</option></select></label><p id="requests-status" role="status"></p><div id="requests-list"></div></div><div class="card"><h2>Publications enregistrées</h2><div id="posts"></div></div></section><p><a href="../">Retour au site SEMAD SARL</a></p></main><script type="module">
+#marketing{max-width:1180px}
+#marketing .intro{margin:20px 0 26px}
+#marketing p{margin:8px 0 14px}
+#marketing .studio{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,1fr);align-items:start;gap:24px}
+#marketing .sheet{padding:clamp(16px,2.5vw,30px);border:1px solid #dee6ef;background:white;border-radius:18px;min-width:0}
+#marketing h2{margin:0 0 14px;font-size:20px}
+#marketing .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#marketing label{margin:0 0 15px;min-width:0}
+#marketing input,#marketing select,#marketing textarea{min-width:0;max-width:100%}
+#marketing textarea{resize:vertical}
+#marketing .help{color:#4a6277;font-size:14px}
+#marketing .total{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;padding:14px;background:#edf4fa;border-radius:10px;margin-bottom:20px}
+#marketing .drafts{padding-bottom:14px;border-bottom:1px solid #d9e1ea;margin-bottom:20px}
+#marketing .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#marketing .light{background:#edf4fa;color:#143b60}
+#marketing .danger{color:#941749;padding:10px}
+#marketing .meta{display:block;background:#153c65;text-align:center;margin:18px 0 10px}
+#marketing .story{max-width:305px;width:100%;aspect-ratio:9/16;background:linear-gradient(155deg,#0a203b,#18486c 64%,#102c54);color:white;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;margin:auto;padding:14px;gap:10px}
+#marketing .identity{display:flex;align-items:center;gap:9px;font-size:13px;border-top:3px solid #ffffff80;padding-top:12px}
+#marketing .identity img{background:#fff;border-radius:50%;width:40px;height:40px;object-fit:contain}
+#marketing .identity small{display:block;color:#ffdc99}
+#mkVisual{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
+#mkVisual>*{width:100%;height:100%;object-fit:contain;min-height:0;max-height:310px}
+#mkVisual .empty{height:auto;width:75%;text-align:center;color:#d1deec}
+#mkStoryText{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:35%;font-size:15px;line-height:1.36}
+#mkCTA{font-weight:700;text-align:center;color:#102e4c;background:white;border-radius:20px;padding:9px;font-size:14px}
+#mkNotice:not(:empty){border-left:4px solid #d4ad5b;background:#fff7e5;padding:10px}
+#marketing aside .help{text-align:center}
+#marketing aside .row{justify-content:center}
+@media(max-width:820px){#marketing .studio{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:510px){#marketing .pair{grid-template-columns:minmax(0,1fr);gap:0}}
+
+#dashboard>.card.semad-campaigns{grid-column:1/-1}
+#marketing{line-height:1.48;margin:22px 0 0;padding:0}
+#marketing [hidden]{display:none!important}
+#marketing .btn{background:#163c65;color:white;border-radius:9px;font-weight:700;padding:12px 16px;margin:5px 0;text-decoration:none}
+#marketing .btn.light{background:#edf4fa;color:#143b60}
+#marketing .danger{background:white;margin:0}
+#marketing button:hover,#marketing .meta:hover{box-shadow:inset 0 0 0 2px #d6ac58}
+#marketing .sheet{background:#f7f9fc}
+#marketing .tag{font-weight:bold;color:#836321;letter-spacing:1px}
+#marketing .help{overflow-wrap:anywhere}
+#marketing input,#marketing select,#marketing textarea{display:block;margin-top:5px;background:white;color:#102c54;font-weight:400}
+#marketing .intro{margin:10px 0 18px}
+#marketing .meta{margin-top:18px}
+#marketing .row button{min-height:44px}
+@media(max-width:940px){#marketing .studio{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:510px){#marketing .sheet{padding:12px}#dashboard>.card.semad-campaigns{padding:15px}}
+</style></head><body><header><img class="brand-mark" src="../logo-semad.png" alt="Logo SEMAD SARL"><div><h1>SEMAD SARL</h1><p>Direction générale · Centre d’administration</p></div><span class="brand-tag">Espace sécurisé</span></header><main><section id="setup" class="card hidden"><h2>Configuration en attente</h2><p>La connexion sécurisée doit être activée par la direction de SEMAD SARL dans Supabase. Aucun mot de passe ni jeton GitHub ne doit être saisi sur cette page tant que la configuration n'est pas terminée.</p><p>Consultez le fichier <code>admin/INSTALLATION.md</code> dans le dépôt pour terminer l'installation.</p></section><section id="login" class="card hidden"><h2>Connexion administrateur</h2><label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="username"><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password"><button id="signin">Se connecter</button><p id="login-status" role="status"></p></section><section id="dashboard" class="hidden"><div class="card"><h2>Tableau de bord administratif</h2><p class="muted">Pilotage du site officiel, publications, recrutement, demandes et opérations internes.</p><nav aria-label="Accès rapide administration" class="quick-nav"><a href="#admin-interne">Gestion interne</a><a href="#admin-audience">Audience et référencement</a><a href="#admin-marketing">Marketing et publicité</a><a href="#admin-actualites">Actualités</a><a href="#admin-offres">Offres d’emploi</a><a href="#admin-candidatures">Candidatures</a><a href="../#emplois" target="_blank" rel="noopener noreferrer">Voir les offres sur le site</a><a href="../#actualites" target="_blank" rel="noopener noreferrer">Voir les actualités</a></nav><p id="who"></p><button class="secondary" id="signout">Se déconnecter</button></div><div class="card"><h2 id="admin-interne">Gestion interne de SEMAD SARL</h2><p class="muted">Registre réservé aux administrateurs : courriers, documents, finances, personnel et activités. Ne saisissez pas de données sensibles avant activation et vérification des droits.</p><p id="internal-status" role="status"></p><form id="internal-form" class="hidden"><label for="internal-category">Registre</label><select id="internal-category"><option>Courrier</option><option>Document</option><option>Finance</option><option>Personnel</option><option>Activité</option></select><label for="internal-title">Objet ou référence</label><input id="internal-title" required maxlength="200"><label for="internal-date">Date</label><input id="internal-date" type="date" required><label for="internal-notes">Observations</label><textarea id="internal-notes"></textarea><button>Enregistrer</button></form><button id="internal-refresh" class="secondary">Actualiser le registre</button><div id="internal-list"></div></div><div class="card"><h2 id="admin-audience">Audience et référencement</h2><p>Consultez les statistiques réelles de visibilité dans Google Search Console : clics, impressions, requêtes, pays et pages.</p><p><a href="https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fkazadie53-coder.github.io%2Fsemad-sarl%2F" target="_blank" rel="noopener noreferrer">Ouvrir les statistiques Google</a></p><p class="muted">Ces données concernent la recherche Google, et non l’ensemble des visites du site.</p></div><div class="card"><h2 id="admin-actualites">Publier une actualité</h2><label for="title">Titre</label><input id="title" maxlength="200"><label for="date">Date</label><input id="date" type="date"><label for="photo">Photo (JPG, PNG ou WebP — 5 Mo maximum)</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><label for="image-url">Ou adresse URL d’une photo</label><input id="image-url" type="url" placeholder="https://..."><label for="video-file">Vidéo depuis votre ordinateur (MP4, 50 Mo maximum)</label><input id="video-file" type="file" accept="video/mp4"><label for="video-url">Ou lien YouTube (facultatif)</label><input id="video-url" type="url" placeholder="https://www.youtube.com/watch?v=..."><label for="summary">Résumé</label><textarea id="summary"></textarea><label for="content">Contenu</label><textarea id="content"></textarea><button id="save">Publier</button><button class="secondary" id="clear">Nouvelle publication</button><p id="publish-status" role="status"></p></div><div class="card"><h2 id="admin-offres">Publier une offre d'emploi</h2><p class="muted">Les offres sont publiées dans la rubrique Recrutement du site.</p><label for="job-title">Intitulé du poste</label><input id="job-title" maxlength="180" placeholder="Ex. Agent commercial"><label for="job-location">Lieu de travail</label><input id="job-location" placeholder="Ex. Kolwezi"><label for="job-contract">Type de contrat</label><select id="job-contract"><option>CDD</option><option>CDI</option><option>Stage</option><option>Consultance</option><option>Autre</option></select><label for="job-deadline">Date limite</label><input id="job-deadline" type="date"><label for="job-missions">Missions principales</label><textarea id="job-missions"></textarea><label for="job-requirements">Profil et conditions</label><textarea id="job-requirements"></textarea><label for="job-apply">Comment postuler ?</label><textarea id="job-apply" placeholder="Adresse de candidature, documents à fournir, instructions…"></textarea><button type="button" class="secondary" id="job-preview-button">Aperçu avant publication</button><button id="job-save">Publier l'offre</button><button class="secondary" id="job-clear">Nouvelle offre</button><p id="job-status" role="status"></p><section id="job-preview" class="preview-box hidden" aria-live="polite"><h3>Aperçu de l’offre (non publiée)</h3><div id="job-preview-content"></div></section></div><div class="card"><h2>Offres d'emploi enregistrées</h2><p id="jobs-summary" class="muted" role="status"></p><div id="jobs"></div></div><div class="card"><h2 id="admin-candidatures">Candidatures reçues</h2><p class="muted">Dossiers et CV accessibles uniquement aux administrateurs. Les candidatures envoyées actuellement par FormSubmit arrivent par e-mail et ne figurent pas ici. Cet espace affichera uniquement les candidatures enregistrées directement dans Supabase après activation de cette connexion.</p><button class="secondary" id="applications-refresh">Actualiser les candidatures</button><p id="applications-status" role="status"></p><div id="applications"></div></div><div class="card"><h2>Demandes commerciales</h2><button id="requests-refresh" class="secondary">Actualiser les demandes</button><button id="requests-export" class="secondary">Exporter CSV (Excel)</button><p id="requests-stats"></p><label>Filtrer par statut<select id="requests-filter-status"><option value="">Tous les statuts</option></select></label><label>Filtrer par service<select id="requests-filter-service"><option value="">Tous les services</option></select></label><p id="requests-status" role="status"></p><div id="requests-list"></div></div><div class="card"><h2>Publications enregistrées</h2><div id="posts"></div></div><div class="card semad-campaigns"><h2 id="admin-marketing">Marketing et publicité</h2><div id="semadCampaignHost"></div></div></section><p><a href="../">Retour au site SEMAD SARL</a></p></main><template id="semadCampaignTemplate">
+<div id="marketing">
+
+<div class="intro"><small class="tag">SEMAD SARL</small>
+<p>Préparez une campagne et son visuel. La diffusion payante se règle séparément dans Meta.</p></div>
+<div class="studio">
+<section class="sheet">
+<div class="drafts">
+<label>Mes brouillons sur cet appareil<select id="mkList"><option value="">Nouvelle campagne</option></select></label>
+<div class="row"><button class="btn light" id="mkNew">+ Nouveau</button><button class="danger" id="mkDelete" hidden>Supprimer ce brouillon</button></div>
+<p class="help">Enregistrement local dans ce navigateur. Sur un appareil partagé, évitez les informations confidentielles. Les fichiers restent sur votre appareil.</p>
+</div>
+<form id="mkForm">
+<h2>1. Campagne</h2>
+<label>Nom interne<input name="title" required maxlength="90" placeholder="Ex. Formation en informatique à Kolwezi"></label>
+<div class="pair"><label>Placement souhaité<select name="channel"><option>Statut WhatsApp</option><option>Story Facebook</option><option>Story Instagram</option></select></label>
+<label>Objectif<select name="goal"><option>Recevoir des messages</option><option>Visites du site</option><option>Faire connaître SEMAD</option><option>Recrutement</option></select></label></div>
+<label>Zone et public visés<input name="audience" maxlength="200" placeholder="Ex. Jeunes professionnels de Kolwezi"></label>
+<h2>2. Calendrier et budget</h2>
+<div class="pair"><label>Début<input type="date" name="start"></label><label>Fin incluse<input type="date" name="end"></label></div>
+<div class="pair"><label>Budget par jour<input type="number" min="0" step="0.01" max="999999999" name="amount" placeholder="0"></label><label>Devise<select name="currency"><option>USD</option><option>CDF</option></select></label></div>
+<div class="total"><span id="mkDays">Durée à préciser</span><strong id="mkCost" aria-live="polite">Budget à préciser</strong></div>
+<h2>3. Annonce</h2>
+<label>Texte de la publicité<textarea name="message" rows="4" maxlength="600" placeholder="Présentez votre offre en quelques mots."></textarea></label>
+<label>Photo ou vidéo facultative<input id="mkFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label>
+<p id="mkFilename" class="help"></p><button type="button" id="mkClear" class="danger" hidden>Retirer le média</button>
+<label>Bouton de l’aperçu<select name="action"><option>Envoyer un message</option><option>En savoir plus</option><option>Demander un devis</option><option>Postuler</option><option>Acheter</option></select></label>
+<label>Lien de destination<input type="url" name="target" required value="https://wa.me/243999753040"></label>
+<div class="row"><button type="button" class="btn light" id="mkWhats">WhatsApp SEMAD</button><button type="button" class="btn light" id="mkWeb">Site officiel</button></div>
+<p class="help">Seul le nom du fichier sera conservé dans le brouillon. Ajoutez le fichier original dans Meta au moment de créer la publicité.</p>
+<button class="btn" type="submit">Enregistrer le brouillon</button>
+<p id="mkNotice" role="status"></p>
+</form></section>
+<aside class="sheet"><h2>Aperçu indicatif</h2>
+<div class="story"><div class="identity"><img src="../logo-semad.png" alt=""><div><strong>SEMAD SARL</strong><small id="mkChannel"></small></div></div>
+<div id="mkVisual"><div class="empty">Votre photo ou vidéo apparaîtra ici</div></div>
+<div id="mkStoryText"></div><div id="mkCTA"></div></div>
+<p class="help">Simulation du rendu vertical. Les placements et boutons disponibles dépendent de Meta.</p>
+<div class="row"><button class="btn light" id="mkCopy">Copier le texte</button><button class="btn light" id="mkExport">Télécharger la fiche</button></div>
+<p role="status" id="mkCopyNote"></p>
+<a class="btn meta" target="_blank" rel="noopener noreferrer" href="https://adsmanager.facebook.com/">Ouvrir Meta Ads Manager ↗</a>
+<p class="help">Reportez vos choix dans Meta. Aucun transfert automatique, aucune dépense depuis ce tableau de bord.</p>
+</aside></div></div></template>
+<script type="module">
+'use strict'
+function campaignBudget(start,end,amount,currency){
+ const days=(!start||!end)?0:1+(Date.parse(end)-Date.parse(start))/86400000
+ const invalid=!!(start&&end&&!(days>0))
+ const total=days>0&&amount!==''&&Number(amount)>=0?
+ new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(Math.round(Number(amount)*100)*days/100)+' '+currency:''
+ return {invalid,duration:invalid?'Fin antérieure au début':!days?'Durée à préciser':days+' jour'+(days>1?'s':''),cost:total?'Total prévu · '+total:'Budget à préciser'}
+}
+function startMarketing(userId){
+ const get=id=>document.getElementById('mk'+id)
+ const form=get('Form'),field=k=>form.elements.namedItem(k),list=get('List'),file=get('File')
+ const keys=['title','channel','goal','audience','start','end','amount','currency','message','action','target']
+ const storageKey='semad.campagnes.v1.'+userId
+ let id='',filename='',url='',drafts=[],available=true
+ const tell=message=>get('Notice').textContent=message
+ function render(){
+  const val=k=>field(k).value
+  const calc=campaignBudget(val('start'),val('end'),val('amount'),val('currency'))
+  field('end').setCustomValidity(calc.invalid?'Choisissez une fin égale ou postérieure au début.':'')
+  field('title').setCustomValidity(val('title').trim()?'':'Indiquez le nom de la campagne.')
+  field('target').setCustomValidity(/^https:\/\//i.test(val('target'))?'':'Utilisez un lien https://')
+  get('Days').textContent=calc.duration;get('Cost').textContent=calc.cost
+  get('StoryText').textContent=val('message')||'Votre message'
+  get('Channel').textContent=val('channel')+' · Aperçu'
+  get('CTA').textContent=val('action')
+  get('Delete').hidden=!id
+  get('Filename').textContent=filename?(url?'Aperçu de ':'Pour revoir le média, sélectionnez à nouveau ')+filename:''
+  get('Clear').hidden=!filename
+ }
+ function resetMedia(){
+  if(url)URL.revokeObjectURL(url)
+  url='';filename=''
+  const blank=document.createElement('div');blank.className='empty';blank.textContent='Votre photo ou vidéo apparaîtra ici'
+  get('Visual').replaceChildren(blank)
+ }
+ function dirty(){desk.changed(true);tell('');get('CopyNote').textContent='';render()}
+ function options(){
+  list.replaceChildren(new Option('Nouvelle campagne',''))
+  drafts.forEach(d=>list.add(new Option(d.title,d.id)))
+  list.value=id
+ }
+ function load(next){
+  form.reset();resetMedia();const d=drafts.find(x=>x.id===next)
+  id=d?d.id:''
+  if(d){keys.forEach(k=>field(k).value=d[k]);filename=d.filename||''}
+  list.value=id;get('CopyNote').textContent='';tell('');desk.changed(false);render()
+ }
+ function switchTo(next){if(desk.leave())load(next);else list.value=id}
+ function read(){return JSON.parse(localStorage.getItem(storageKey)||'[]')}
+ function persist(rows){
+  try{
+   if(!available||JSON.stringify(read())!==JSON.stringify(drafts))throw Error()
+   localStorage.setItem(storageKey,JSON.stringify(rows));drafts=rows;return true
+  }catch{tell('Enregistrement impossible ou liste modifiée ailleurs. Téléchargez la fiche avant de rouvrir cette rubrique.');return false}
+ }
+ list.onchange=()=>switchTo(list.value)
+ get('New').onclick=()=>switchTo('')
+ form.oninput=dirty
+ form.onsubmit=e=>{
+  e.preventDefault()
+  const row=Object.fromEntries(keys.map(k=>[k,field(k).value]))
+  row.id=id||crypto.randomUUID();row.filename=filename
+  if(!persist([row,...drafts.filter(d=>d.id!==row.id)]))return
+  id=row.id;options();render();desk.changed(false);tell('Brouillon enregistré dans ce navigateur.')
+ }
+ get('Delete').onclick=()=>{
+  if(id&&confirm('Supprimer ce brouillon local et abandonner les changements en cours ?')&&persist(drafts.filter(d=>d.id!==id))){
+   options();load('');tell('Brouillon supprimé.')
+  }
+ }
+ file.onchange=()=>{
+  const f=file.files[0];if(!f)return
+  if(!/^(image\/(jpeg|png|webp)|video\/(mp4|webm))$/.test(f.type)){
+   file.value='';tell('Formats acceptés : JPG, PNG, WebP, MP4 ou WebM.');return
+  }
+  resetMedia();url=URL.createObjectURL(f);filename=f.name
+  const media=document.createElement(f.type.startsWith('video')?'video':'img')
+  media.controls=true;media.playsInline=true;media.alt='Aperçu du visuel'
+  media.onerror=()=>{if(media.isConnected)tell('Ce navigateur ne peut pas afficher ce média.')}
+  media.src=url;get('Visual').replaceChildren(media);dirty()
+ }
+ get('Clear').onclick=()=>{file.value='';resetMedia();dirty()}
+ get('Web').onclick=()=>{field('target').value=new URL('../',location.href).href;dirty()}
+ get('Whats').onclick=()=>{field('target').value='https://wa.me/243999753040';dirty()}
+ get('Copy').onclick=async()=>{
+  const note=get('CopyNote'),message=field('message')
+  if(!message.value.trim()){message.focus();note.textContent='Rédigez d’abord votre message.';return}
+  try{await navigator.clipboard.writeText(message.value);note.textContent='Texte copié.'}
+  catch{message.focus();message.select();note.textContent='Utilisez la commande Copier.'}
+ }
+ get('Export').onclick=()=>{
+  if(!form.reportValidity())return
+  const labels=['Nom','Placement souhaité','Objectif','Public','Début','Fin incluse','Montant par jour','Devise','Texte','Bouton','Destination']
+  const lines=['SEMAD SARL','Projet de campagne — sans diffusion','',...keys.map((k,i)=>labels[i]+' · '+(field(k).value||'À préciser')),get('Days').textContent,get('Cost').textContent,'Média à joindre · '+(filename||'Aucun')]
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}))
+  link.download='SEMAD-Campagne-'+field('title').value.replace(/[^a-z0-9_-]+/gi,'-')+'.txt'
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ }
+ load('')
+ try{drafts=read();options()}catch{available=false;tell('Stockage local indisponible. Utilisez le téléchargement de la fiche.')}
+ return ()=>{if(url)URL.revokeObjectURL(url)}
+}
+
+let pendingCampaign=false,disposeCampaign=null
+const desk={
+ changed(value){pendingCampaign=value},
+ leave(){return !pendingCampaign||confirm('Abandonner les modifications de cette campagne ?')}
+}
+window.addEventListener('beforeunload',event=>{
+ if(pendingCampaign){event.preventDefault();event.returnValue=true}
+})
+function clearCampaigns(){
+ if(disposeCampaign)disposeCampaign()
+ disposeCampaign=null
+ pendingCampaign=false
+ document.getElementById('semadCampaignHost').replaceChildren()
+}
+function mountCampaigns(uid){
+ clearCampaigns()
+ const host=document.getElementById('semadCampaignHost')
+ try{
+  host.append(document.getElementById('semadCampaignTemplate').content.cloneNode(true))
+  disposeCampaign=startMarketing(uid)
+ }catch{host.textContent='Rubrique indisponible. Actualisez la page pour réessayer.'}
+}
+
+
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const $=id=>document.getElementById(id);let db=null,editing=null,editingJob=null;
 function show(id){['setup','login','dashboard'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
-async function check(){const {data:{user}}=await db.auth.getUser();if(!user){show('login');return}const {data:role,error}=await db.from('semad_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(error||!role){await db.auth.signOut();show('login');$('login-status').textContent='Ce compte ne dispose pas des droits administrateur.';return}show('dashboard');$('who').textContent='Administrateur connecté : '+user.email;await load();await loadApplications();await loadRequests();await loadInternal()}
+async function check(){const {data:{user}}=await db.auth.getUser();if(!user){show('login');return}const {data:role,error}=await db.from('semad_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(error||!role){await db.auth.signOut();show('login');$('login-status').textContent='Ce compte ne dispose pas des droits administrateur.';return}show('dashboard');mountCampaigns(user.id);$('who').textContent='Administrateur connecté : '+user.email;await load();await loadApplications();await loadRequests();await loadInternal()}
 function reset(){editing=null;['title','summary','content','image-url','video-url'].forEach(x=>$(x).value='');$('photo').value='';$('video-file').value='';$('date').value=new Date().toLocaleDateString('en-CA');$('save').textContent='Publier'}
 async function load(){const {data,error}=await db.from('semad_posts').select('id,title,date,summary,content,image,video_url').order('date',{ascending:false});if(error){$('publish-status').textContent=error.message;return}const box=$('posts');box.replaceChildren();for(const p of data.filter(p=>!p.title.startsWith('[RECRUTEMENT] '))){const div=document.createElement('div');div.className='entry';const title=document.createElement('strong');title.textContent=p.title;const date=document.createElement('p');date.textContent=p.date;const edit=document.createElement('button');edit.textContent='Modifier';edit.onclick=()=>{editing=p.id;['title','date','summary','content'].forEach(k=>$(k).value=p[k]||'');$('image-url').value=p.image||'';$('video-url').value=p.video_url||'';$('photo').value='';$('video-file').value='';$('save').textContent='Enregistrer'};const del=document.createElement('button');del.textContent='Supprimer';del.className='secondary';del.onclick=async()=>{if(!confirm('Supprimer cette publication ?'))return;const {error}=await db.from('semad_posts').delete().eq('id',p.id);$('publish-status').textContent=error?error.message:'Publication supprimée';if(!error)await load()};div.append(title,date,edit,del);box.append(div)}await loadJobs(data);}
 function jobReset(){editingJob=null;$('job-preview').classList.add('hidden');['job-title','job-location','job-deadline','job-missions','job-requirements','job-apply'].forEach(id=>$(id).value='');$('job-contract').value='CDD';$('job-save').textContent="Publier l'offre"}
@@ -73,7 +292,7 @@ function renderRequests(){const box=$('requests-list'),status=$('requests-status
 async function loadRequests(){const {data,error}=await db.from('semad_requests').select('*').order('created_at',{ascending:false});if(error){$('requests-status').textContent='Chargement impossible : '+error.message;return}commercialRows=data;for(const [id,values] of [['requests-filter-status',commercialStates],['requests-filter-service',[...new Set(data.map(r=>r.service||'Non précisé'))].sort()]]){const s=$(id),previous=s.value;s.replaceChildren(new Option(id.endsWith('status')?'Tous les statuts':'Tous les services',''));for(const v of values)s.add(new Option(v,v));if(values.includes(previous))s.value=previous;s.onchange=renderRequests}renderRequests()}
 function exportRequests(){const fields=['created_at','category','name','email','phone','organization','service','message','status','details'];const cell=v=>{let s=typeof v==='object'&&v!==null?JSON.stringify(v):String(v??'');if(/^[\s]*[=+@-]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};const csv='\uFEFF'+[fields.join(';'),...filteredRequests().map(r=>fields.map(k=>cell(r[k])).join(';'))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='SEMAD-demandes-commerciales.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 async function loadInternal(){const box=$('internal-list');box.replaceChildren();$('internal-form').classList.add('hidden');const {data,error}=await db.from('semad_internal_records').select('*').order('record_date',{ascending:false});if(error){$('internal-status').textContent='Registre non activé ou inaccessible. Installation sécurisée requise : admin/gestion-interne.sql.';return}$('internal-form').classList.remove('hidden');$('internal-status').textContent=data.length+' dossier(s) · '+['Courrier','Document','Finance','Personnel','Activité'].map(c=>c+' : '+data.filter(r=>r.category===c).length).join(' · ');for(const r of data){const el=document.createElement('div');el.className='entry';const h=document.createElement('strong');h.textContent=r.category+' — '+r.title;const p=document.createElement('p');p.textContent=r.record_date+' · '+r.notes;const sel=document.createElement('select');sel.setAttribute('aria-label','Statut');for(const v of ['En cours','Terminé','Archivé'])sel.add(new Option(v,v,false,r.status===v));sel.onchange=async()=>{const {error}=await db.from('semad_internal_records').update({status:sel.value}).eq('id',r.id);if(error)$('internal-status').textContent='Modification impossible';else await loadInternal()};el.append(h,p,sel);box.append(el)}}$('internal-refresh').onclick=loadInternal;$('internal-date').value=new Date().toISOString().slice(0,10);$('internal-form').onsubmit=async e=>{e.preventDefault();const {error}=await db.from('semad_internal_records').insert({category:$('internal-category').value,title:$('internal-title').value.trim(),record_date:$('internal-date').value,notes:$('internal-notes').value});if(error){$('internal-status').textContent='Enregistrement impossible : '+error.message;return}$('internal-title').value='';$('internal-notes').value='';await loadInternal()};
-async function init(){let cfg;try{const r=await fetch('./config.json',{cache:'no-store'});if(!r.ok)throw Error();cfg=await r.json();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(cfg.url)||!cfg.publishableKey||cfg.publishableKey.includes('REMPLACER'))throw Error()}catch{show('setup');return}db=createClient(cfg.url,cfg.publishableKey);$('signin').onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('password').value='';if(error){$('login-status').textContent='Connexion impossible. Vérifiez vos identifiants.';return}await check()};$('signout').onclick=async()=>{await db.auth.signOut();$('internal-list').replaceChildren();$('internal-form').reset();show('login')};$('clear').onclick=reset;$('save').onclick=async()=>{const post={title:$('title').value.trim(),date:$('date').value,summary:$('summary').value.trim(),content:$('content').value.trim(),image:$('image-url').value.trim()||null,video_url:$('video-url').value.trim()||null};const file=$('photo').files[0];if(file){if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){$('publish-status').textContent='Photo : JPG, PNG ou WebP, 5 Mo maximum.';return}const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];const name=crypto.randomUUID()+'.'+ext;const {error:uploadError}=await db.storage.from('semad-media').upload(name,file,{contentType:file.type,upsert:false});if(uploadError){$('publish-status').textContent='Envoi de la photo impossible : '+uploadError.message;return}post.image=db.storage.from('semad-media').getPublicUrl(name).data.publicUrl}const videoFile=$('video-file').files[0];if(videoFile){if(videoFile.type!=='video/mp4'||videoFile.size>50*1024*1024){$('publish-status').textContent='Vidéo : MP4 uniquement, 50 Mo maximum.';return}if(post.video_url){$('publish-status').textContent='Choisissez soit une vidéo locale, soit un lien YouTube.';return}$('publish-status').textContent='Envoi de la vidéo en cours…';const videoName=crypto.randomUUID()+'.mp4';const {error:videoError}=await db.storage.from('semad-videos').upload(videoName,videoFile,{contentType:'video/mp4',upsert:false});if(videoError){$('publish-status').textContent='Envoi de la vidéo impossible : '+videoError.message;return}post.video_url=db.storage.from('semad-videos').getPublicUrl(videoName).data.publicUrl}if(post.image&&!/^https:\/\//i.test(post.image)){ $('publish-status').textContent='Adresse de photo invalide (HTTPS requis).';return}if(post.video_url&&!(/^https:\/\/(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)/i.test(post.video_url)||/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/semad-videos\/[a-zA-Z0-9_-]+\.mp4$/i.test(post.video_url))){$('publish-status').textContent='Veuillez utiliser un lien YouTube valide.';return}if(!post.title||!post.content||!post.date){$('publish-status').textContent='Titre, date et contenu obligatoires.';return}const query=editing?db.from('semad_posts').update(post).eq('id',editing):db.from('semad_posts').insert(post);const {error}=await query;$('publish-status').textContent=error?'Publication impossible : '+error.message:'Publication enregistrée.';if(!error){reset();await load()}};$('job-preview-button').onclick=()=>{const box=$('job-preview-content');box.replaceChildren();const fields=[['Poste','job-title'],['Lieu','job-location'],['Contrat','job-contract'],['Date limite','job-deadline'],['Missions principales','job-missions'],['Profil et conditions','job-requirements'],['Comment postuler','job-apply']];for(const [label,id] of fields){const p=document.createElement('p');const strong=document.createElement('strong');strong.textContent=label+' : ';p.append(strong,document.createTextNode($(id).value.trim()||'Non renseigné'));box.append(p)}$('job-preview').classList.remove('hidden');$('job-preview').scrollIntoView({behavior:'smooth',block:'nearest'})};$('applications-refresh').onclick=loadApplications;$('requests-refresh').onclick=loadRequests;$('requests-export').onclick=exportRequests;$('job-clear').onclick=jobReset;$('job-save').onclick=async()=>{const j={title:$('job-title').value.trim(),location:$('job-location').value.trim(),contract:$('job-contract').value,deadline:$('job-deadline').value,missions:$('job-missions').value.trim(),requirements:$('job-requirements').value.trim(),apply:$('job-apply').value.trim()};if(!j.title||!j.location||!j.deadline||!j.missions||!j.requirements||!j.apply){$('job-status').textContent='Veuillez remplir tous les champs de l’offre.';return}const post={title:'[RECRUTEMENT] '+j.title,date:new Date().toLocaleDateString('en-CA'),summary:j.location+' · '+j.contract+' · Clôture : '+j.deadline,content:JSON.stringify(j)};const q=editingJob?db.from('semad_posts').update(post).eq('id',editingJob):db.from('semad_posts').insert(post);const {error}=await q;$('job-status').textContent=error?'Publication impossible : '+error.message:'Offre enregistrée et publiée.';if(!error){jobReset();await load()}};reset();jobReset();await check()}init();
+async function init(){let cfg;try{const r=await fetch('./config.json',{cache:'no-store'});if(!r.ok)throw Error();cfg=await r.json();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(cfg.url)||!cfg.publishableKey||cfg.publishableKey.includes('REMPLACER'))throw Error()}catch{show('setup');return}db=createClient(cfg.url,cfg.publishableKey);$('signin').onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('password').value='';if(error){$('login-status').textContent='Connexion impossible. Vérifiez vos identifiants.';return}await check()};$('signout').onclick=async()=>{if(!desk.leave())return;await db.auth.signOut();clearCampaigns();$('internal-list').replaceChildren();$('internal-form').reset();show('login')};$('clear').onclick=reset;$('save').onclick=async()=>{const post={title:$('title').value.trim(),date:$('date').value,summary:$('summary').value.trim(),content:$('content').value.trim(),image:$('image-url').value.trim()||null,video_url:$('video-url').value.trim()||null};const file=$('photo').files[0];if(file){if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){$('publish-status').textContent='Photo : JPG, PNG ou WebP, 5 Mo maximum.';return}const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];const name=crypto.randomUUID()+'.'+ext;const {error:uploadError}=await db.storage.from('semad-media').upload(name,file,{contentType:file.type,upsert:false});if(uploadError){$('publish-status').textContent='Envoi de la photo impossible : '+uploadError.message;return}post.image=db.storage.from('semad-media').getPublicUrl(name).data.publicUrl}const videoFile=$('video-file').files[0];if(videoFile){if(videoFile.type!=='video/mp4'||videoFile.size>50*1024*1024){$('publish-status').textContent='Vidéo : MP4 uniquement, 50 Mo maximum.';return}if(post.video_url){$('publish-status').textContent='Choisissez soit une vidéo locale, soit un lien YouTube.';return}$('publish-status').textContent='Envoi de la vidéo en cours…';const videoName=crypto.randomUUID()+'.mp4';const {error:videoError}=await db.storage.from('semad-videos').upload(videoName,videoFile,{contentType:'video/mp4',upsert:false});if(videoError){$('publish-status').textContent='Envoi de la vidéo impossible : '+videoError.message;return}post.video_url=db.storage.from('semad-videos').getPublicUrl(videoName).data.publicUrl}if(post.image&&!/^https:\/\//i.test(post.image)){ $('publish-status').textContent='Adresse de photo invalide (HTTPS requis).';return}if(post.video_url&&!(/^https:\/\/(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)/i.test(post.video_url)||/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/semad-videos\/[a-zA-Z0-9_-]+\.mp4$/i.test(post.video_url))){$('publish-status').textContent='Veuillez utiliser un lien YouTube valide.';return}if(!post.title||!post.content||!post.date){$('publish-status').textContent='Titre, date et contenu obligatoires.';return}const query=editing?db.from('semad_posts').update(post).eq('id',editing):db.from('semad_posts').insert(post);const {error}=await query;$('publish-status').textContent=error?'Publication impossible : '+error.message:'Publication enregistrée.';if(!error){reset();await load()}};$('job-preview-button').onclick=()=>{const box=$('job-preview-content');box.replaceChildren();const fields=[['Poste','job-title'],['Lieu','job-location'],['Contrat','job-contract'],['Date limite','job-deadline'],['Missions principales','job-missions'],['Profil et conditions','job-requirements'],['Comment postuler','job-apply']];for(const [label,id] of fields){const p=document.createElement('p');const strong=document.createElement('strong');strong.textContent=label+' : ';p.append(strong,document.createTextNode($(id).value.trim()||'Non renseigné'));box.append(p)}$('job-preview').classList.remove('hidden');$('job-preview').scrollIntoView({behavior:'smooth',block:'nearest'})};$('applications-refresh').onclick=loadApplications;$('requests-refresh').onclick=loadRequests;$('requests-export').onclick=exportRequests;$('job-clear').onclick=jobReset;$('job-save').onclick=async()=>{const j={title:$('job-title').value.trim(),location:$('job-location').value.trim(),contract:$('job-contract').value,deadline:$('job-deadline').value,missions:$('job-missions').value.trim(),requirements:$('job-requirements').value.trim(),apply:$('job-apply').value.trim()};if(!j.title||!j.location||!j.deadline||!j.missions||!j.requirements||!j.apply){$('job-status').textContent='Veuillez remplir tous les champs de l’offre.';return}const post={title:'[RECRUTEMENT] '+j.title,date:new Date().toLocaleDateString('en-CA'),summary:j.location+' · '+j.contract+' · Clôture : '+j.deadline,content:JSON.stringify(j)};const q=editingJob?db.from('semad_posts').update(post).eq('id',editingJob):db.from('semad_posts').insert(post);const {error}=await q;$('job-status').textContent=error?'Publication impossible : '+error.message:'Offre enregistrée et publiée.';if(!error){jobReset();await load()}};reset();jobReset();await check()}init();
 </script><script>
 (function(){
  const panel=document.getElementById('dashboard');
