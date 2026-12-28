@@ -1,0 +1,353 @@
+<!doctype html><html lang=fr><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>SOL · Administration</title>
+<style>
+*{box-sizing:border-box}body{background:#faf8f3;color:#153a37;font:16px system-ui;margin:0}main{max-width:720px;margin:auto;padding:24px 18px}header,.row,summary,nav{display:flex;align-items:center;gap:10px}header{gap:14px;margin-bottom:28px}b{background:#153a37;color:#ffdf9e;padding:13px 10px;border-radius:50%;font:19px Georgia}h1,h2{font:normal 26px Georgia;margin:0}h2{margin:30px 0 15px}small{color:#647772;font-size:13px}details,.row,dialog,input,select{background:white;border:1px solid #dedfd6;border-radius:14px;padding:16px}summary,button,a{cursor:pointer}summary{justify-content:space-between;font:22px Georgia}summary:after{content:'＋'}details[open]>summary:after{content:'−'}#book{background:#15443f;color:white;padding:23px;line-height:1.6}#book small{color:#f8d699;letter-spacing:2px;display:block;margin-bottom:10px}h3{font-size:17px;color:#ffdc9e;margin-bottom:4px}p{margin:5px 0 15px}input,select,button{font:inherit;width:100%}button{background:#174640;color:white;border:none;border-radius:10px;padding:13px;font-weight:600}nav{gap:4px;margin:16px 0;flex-wrap:wrap}nav button,.light{width:auto;font-size:14px;background:transparent;color:#305650;padding:10px}nav .on{background:#dceae3;color:#113e34}.row{margin-bottom:10px}.row a{flex:1;color:inherit;text-decoration:none;overflow-wrap:anywhere}.row button{color:#905a0d;font-size:24px}dialog{width:min(92%,410px);color:inherit}dialog::backdrop{background:#112e2cb0}label{display:block;margin:16px 0}label input,select{margin-top:5px}footer{text-align:center;margin:18px auto}#empty{text-align:center;padding:28px 5px;border:1px dashed #c4cbc3;border-radius:15px;margin-bottom:18px}#empty svg{display:block;margin:0 auto 14px}#notice{color:#942c16}
+</style>
+<style>[hidden]{display:none!important}.row{flex-wrap:wrap;overflow-wrap:anywhere}.row strong,.row small{width:100%}.row button{font-size:15px;width:auto;color:white;padding:11px}.row button+button{background:#eee8da;color:#654819}section{margin:14px 0}#list{padding:8px 0}#notice{font-size:14px;margin:10px auto}summary{font-size:19px}#book summary{font-size:23px}button:disabled{opacity:.55}</style><style>
+.mus{font:18px Georgia,serif;color:#0b2039;background:#fffdf9;text-align:center;display:flex;flex-direction:column;min-width:0}
+.mus h1{font:normal clamp(24px,7vw,38px) Georgia,serif;margin:16px 6px 6px;overflow-wrap:anywhere}.pitch,.warning{font:13px system-ui;color:#87451d;padding:5px}.warning{font-size:12px;padding:9px}
+.mus .switch,.mus .tools{display:flex;margin:8px 0;justify-content:space-around}.mus button{margin:0;border:0;border-radius:0;background:none;color:inherit;font:600 14px system-ui;padding:11px;width:auto}
+.mus .switch button{width:50%;border-bottom:2px solid #e6d9c6}.mus .switch .selected{border-color:#a04a1e}.mus .tools{background:#0a1c36;color:white;margin:0;position:sticky;bottom:0;align-items:center}.mus .tools button:last-child{color:#ffce9f}.mus .tools button:nth-child(odd){font-size:22px}.mus .overflow{overflow:auto;min-height:0}.mus .systems svg{display:block;width:100%;height:auto;font-family:'Times New Roman',serif;border-bottom:1px solid #e4cbb3}.mus .lyrics{white-space:pre-wrap;padding:15px 7%;line-height:1.55;text-align:left;overflow-wrap:anywhere;font-size:20px}.mus.fullscreen{position:fixed;inset:0;z-index:50}.mus.fullscreen .overflow{flex:1}.mus.fullscreen h1,.mus.fullscreen .pitch,.mus.fullscreen .warning{display:none}
+</style>
+<style>
+body{background:#faf6ef;color:#102746}main{padding:0 16px 70px}header{background:#0a1d37;color:#fff6e0;border-bottom:3px solid #cf844b;padding:22px 16px;margin:0 -16px 16px}header small{color:#e6b68d}header b{border:1px solid #cb895a;color:#ffcb97}button{margin:5px 0}summary{font-size:19px}details{margin:12px 0;border-color:#dccab6}#notice{color:#994424;margin-bottom:8px}.light{color:#8e4318}.row button{margin:2px}.row strong{overflow-wrap:anywhere}input[type=file]{font-size:14px}#issue,#hint{line-height:1.6}label{font-weight:500}#preview .mus{overflow-wrap:anywhere}#preview .mus.fullscreen{z-index:100}.actions{display:flex;gap:6px}.actions button{font-size:14px;padding:13px 5px}#loginBtn{background:#ead6bc;color:#102748}#desk{padding:12px;background:#e9f0e9;border-radius:12px}
+</style><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<style>
+body{background:#f7f7f3;color:#112440;margin:0}main{max-width:880px;margin:auto}header{margin:0 -16px 24px;padding:22px 26px}header small{font-size:15px}button,input,textarea,select{font-size:16px}button{min-height:46px}button:disabled{opacity:.5;cursor:default}small{font-size:14px}#notice:not(:empty){padding:14px;border-left:3px solid #a45127;background:#fff2e8}label{font-weight:600}input:focus,select:focus,textarea:focus{outline:2px solid #ab5c2b;outline-offset:2px}
+body.locked{background:#0c1d35;min-height:100vh;display:grid;align-items:center;background-image:radial-gradient(ellipse at 12% 30%,#1d3856,transparent 65%)}.locked main{width:100%;max-width:510px;padding:26px 18px}.locked header,.locked #private{display:none}.locked #notice{border-radius:10px}
+#credentials{background:#fffcf6;padding:clamp(22px,6vw,42px);border-radius:18px;box-shadow:0 22px 45px #0003;border-top:4px solid #c88752}
+#credentials h1{font:normal 32px Georgia;margin:20px 0 8px;letter-spacing:-.6px}#credentials p{font-size:16px;color:#435168}#credentials label{font-size:15px}#credentials input{border:1px solid #bcbec2;border-radius:9px;padding:14px;font-weight:400}#credentials button{margin-top:10px}#login small{margin-top:14px;display:block;color:#665139}
+.wordmark{display:flex;align-items:center;gap:15px;color:#142844}.wordmark div{display:grid;gap:3px}.wordmark strong{font:700 25px Georgia;letter-spacing:4px}.wordmark span{font:16px Georgia}.wordmark svg{width:58px;height:58px}
+#private header{border-radius:0 0 12px 12px}#private summary{font-size:18px}
+#private #desk{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 0 16px;background:#eaf0f6}#identity{overflow-wrap:anywhere;flex:1}#logout{font-weight:bold;color:#823c16}.actions{margin:15px 0}.actions button{font-size:16px}#publish{padding:18px;background:white;border:1px solid #e0dfda;border-radius:14px}#publish p{line-height:1.6}.row a{color:#113960}.mus button{font-size:14px}.row button+button{color:#462409}nav button{font-size:15px}#catalogueButton{background:#e8d6bd;color:#172944}
+</style><body class=locked><main>
+<div role=status id=notice></div>
+<section id=credentials>
+<div class=wordmark><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0b2039"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="#e3a164" stroke-width="3" d="M29 37C18 25 49 29 39 40C32 48 17 42 21 30C24 21 44 17 34 8C23 18 42 49 31 49Q27 50 27 46"/><path stroke="#fff0ce" stroke-width="2" d="M10 49Q21 48 32 55Q42 48 54 49M10 53Q22 52 32 57Q44 52 54 53"/></g></svg><div><strong>SOL</strong><span>Solfège et Louange</span></div></div>
+<h1>Espace administrateur</h1>
+<p>Connecte-toi pour préparer les partitions et les publier dans le recueil.</p>
+<form id=login>
+<label>Adresse e-mail<input type=email required id=email autocomplete=username disabled placeholder="nom@exemple.com"></label>
+<label>Mot de passe<input type=password required id=pw autocomplete=current-password disabled></label>
+<button disabled>Se connecter</button><small id=state role=status>Vérification du recueil…</small></form></section>
+<section id=private hidden>
+<header><b>SOL</b><div><h1>Administration</h1><small>Solfège et Louange</small></div></header>
+<div id=desk><span id=identity></span><button id=logout class=light>Déconnexion</button></div>
+<div class=actions><button id=choose>Choisir un fichier</button><button id=catalogueButton>Chants publiés</button></div>
+<details id=localBox><summary id=draftNumber>Brouillons</summary><p>Seuls les textes sont conservés dans ce navigateur. Conserve les originaux.</p><div id=draftList></div></details>
+<h2>Atelier de transcription</h2>
+<form id=publish>
+<label>Langue<select id=lang><option>Français</option><option>Tshiluba</option></select></label>
+<label>Numéro<input id=num type=number required min=1 max=99999></label>
+<label>Titre<input id=titleField required maxlength=180 pattern=".*\S.*"></label>
+<label>Importer un document · 20 Mo maximum<input id=file type=file required accept=".doc,.docx,.pdf"></label>
+<button hidden type=button id=original>Ouvrir le document choisi</button><p>Le document original sera public et téléchargeable. Vérifie les commentaires et données personnelles des fichiers Word avant publication.</p>
+<style>textarea{width:100%;padding:12px;border:1px solid #cdbda8;border-radius:8px;font:16px/1.6 monospace;white-space:pre;overflow:auto}#lyricsField{font:18px Georgia;white-space:pre-wrap}button,header b{background:#0a203a;color:#fff9eb}body{color:#0b2039}#checked{width:auto}#issue{color:#963712}#preview{border:1px solid #d2b597}#preview:empty{display:none}</style>
+<label>Présentation dans SOL<select id=type><option value=sol>Partition SOL et paroles</option><option value=original>Document original uniquement</option></select></label><div id=editPart><h2>Partition et paroles</h2>
+<p>Une ligne par voix, dans l’ordre soprano, alto, ténor, basse. Sépare les colonnes par des espaces et les groupes par une ligne vide. Le fichier source reste disponible au téléchargement.</p>
+<div style="margin:15px 0"><details><summary>Aide à la transcription</summary>
+<p>Pour un PDF ou un document Word, copie le texte sélectionnable et colle-le ci-dessous. Pour une photo ou un scan, saisis les voix manuellement. Les fichiers DOCX peuvent aussi fournir du texte brut.</p>
+<button type=button id=extract>Lire le texte du DOCX choisi</button>
+<label>Texte de travail<textarea id=raw rows=7 spellcheck=false></textarea></label>
+<small>Choisis seulement les lignes de notes ou de paroles. Sans sélection, tout le texte est repris.</small>
+<button type=button id=toNotes>Reprendre comme notes</button>
+<button type=button id=toWords class=light>Reprendre comme paroles</button>
+<p id=hint></p></details></div>
+<label>Tonalité<input id=ton maxlength=40 placeholder="Mi bémol"></label>
+<label>Mesure<input id=meter maxlength=15 placeholder="4/4"></label>
+<label>Notes des quatre voix<textarea spellcheck=false autocapitalize=off id=notes rows=10 maxlength=48000 placeholder="Saisis les quatre lignes ici."></textarea></label>
+<label>Paroles<textarea id=lyricsField rows=8 maxlength=30000></textarea></label>
+</div><button type=button id=previewBtn>Vérifier la mise en page</button>
+<p id=issue role=status></p><div id=preview></div>
+<label><input id=checked type=checkbox required disabled><span id=consent> J’ai comparé les quatre voix, les paroles et les signes d’octave avec le document original.</span></label>
+<button type=button id=saveDraft>Enregistrer le brouillon sur cet appareil</button>
+<button type=button class=light id=restore>Reprendre le brouillon</button>
+<button type=button class=light id=clearForm>Nouveau chant</button>
+<button hidden id=send>Publier dans le recueil</button></form>
+<div hidden id=libraryAdmin><h2>Chants publiés</h2>
+<input id=q type=search placeholder="Rechercher un numéro ou un titre" aria-label=Recherche>
+<nav><button class=on>Tous</button><button>Français</button><button>Tshiluba</button></nav><section id=list></section></div></section></main>
+<script>
+const voices=['Soprano','Alto','Ténor','Basse']
+function parseScore(text){
+ const rows=text.replace(/[’′]/g,"'").replace(/″/g,"''").replace(/[−–—]/g,'-').split(/\r?\n/).map(l=>l.trim()).filter(Boolean)
+ if(!rows.length||rows.length%4)throw Error('Chaque groupe doit contenir quatre lignes, dans l’ordre S, A, T, B.')
+ if(rows.length>320)throw Error('Maximum de 80 groupes.')
+ let data=[]
+ for(let i=0;i<rows.length;i+=4){
+ let block=rows.slice(i,i+4).map(l=>l.split(/\s+/))
+ if(block[0].length>12)throw Error('Groupe '+(i/4+1)+' trop large. Répartis-le en deux groupes de quatre lignes.')
+ block.forEach((r,v)=>{
+ if(r.length!==block[0].length)throw Error('Groupe '+(i/4+1)+' · '+voices[v]+' : aligne le nombre de colonnes sur le soprano.')
+ r.forEach((cell,j)=>{if(cell.length>22||!/^([a-z]{1,3}[,']{0,2}|-)([:.](?:[a-z]{1,3}[,']{0,2}|-)?)*$/.test(cell))throw Error('Vérifie le groupe '+(i/4+1)+', '+voices[v]+', colonne '+(j+1)+'.')})
+ })
+ data.push(block)
+ }
+ return data
+}
+function systemSVG(block){
+ let x=70,parts=[],ys=[56,112,183,239]
+ const line=(x,y,z,w)=>parts.push('<path d="M'+x+' '+y+'V'+z+'" stroke="#263753" stroke-width="'+w+'"/>')
+ block.forEach((r,v)=>parts.push('<text x="22" y="'+(ys[v]-3)+'" fill="#93421d" font-size="24" font-weight="bold">'+'SATB'[v]+'</text>'))
+ let pickup=block[0][0].includes(':')?0:1
+ for(let j=0;j<block[0].length;j++){
+ let cells=block.map(r=>r[j].split(/([:.])/).filter(Boolean))
+ let count=Math.max(...cells.map(c=>c.length)),w=Math.max(58,count*32+14,...cells.map(c=>c.reduce((a,b)=>a+(/[:.]/.test(b)?20:b==='-'?32:35+14*(b.length-1)),10)))
+ if(j){if(j%2===pickup)line(x,17,249,2.3);else ys.forEach(y=>line(x,y-34,y+5,1.7))}
+ cells.forEach((c,v)=>{
+ let widths=c.map(b=>/[:.]/.test(b)?20:b==='-'?32:35+14*(b.length-1)),sum=widths.reduce((a,b)=>a+b,0),pos=0
+ c.forEach((b,i)=>{
+ let p=x+5+(w-10)*(pos+widths[i]/2)/sum;pos+=widths[i]
+ let note=b.match(/^([a-z])([a-z]*)([',]*)$/)
+ let glyph=note?note[1]+(note[2]?'<tspan font-size="25" dy="5">'+note[2]+'</tspan>':'')+(note[3]?'<tspan font-size="28" dy="'+(note[3].includes(',')?1:-13)+'">'+note[3].replace(/'/g,'′')+'</tspan>':''):b==='-'?'–':b
+ parts.push('<text x="'+p+'" y="'+ys[v]+'">'+glyph+'</text>')
+ })
+ })
+ x+=w
+ }
+ parts.push('<path d="M61 18Q47 18 47 44V114Q47 132 36 133Q47 135 47 154V226Q47 249 61 249 M'+x+' 18q14 0 14 26v70q0 18 11 19q-11 2 -11 21v72q0 23 -14 23" stroke="#142940" stroke-width="2.5" fill="none"/>')
+ let width=Math.max(x+41,820)
+ return '<svg viewBox="0 0 '+width+' 268" aria-label="Quatre voix"><g transform="translate('+((width-x-41)/2)+' 0)" font-size="42" fill="#091934" text-anchor="middle">'+parts.join('')+'</g></svg>'
+}
+function mount(holder,x){
+ let s=x.partition_sol,blocks=parseScore(s.notes),size=100
+ holder.innerHTML='<div class="mus"><h1></h1><div class="pitch"></div><div class="switch"><button type="button" class="selected">Partition</button><button type="button">Paroles</button></div><div class="overflow"><div class="systems"></div><div class="lyrics" hidden></div></div><div class="warning"></div><div class="tools"><button type="button">−</button><button type="button">100 %</button><button type="button">+</button><button type="button">Plein écran</button></div></div>'
+ const q=a=>holder.querySelector(a),tabs=holder.querySelectorAll('.switch button'),controls=holder.querySelectorAll('.tools button')
+ q('h1').textContent=x.titre
+ q('.pitch').textContent=[s.ton,s.mesure,'Quatre voix'].filter(Boolean).join('　·　')
+ q('.systems').innerHTML=blocks.map(systemSVG).join('')
+ q('.lyrics').textContent=s.paroles||'Paroles non renseignées.'
+ q('.warning').textContent=x.demo?'Extrait de travail • Paroles incomplètes et signes d’octave à vérifier.':'Soprano · Alto · Ténor · Basse'
+ function zoom(n){size=Math.min(300,Math.max(75,n));q('.systems').style.width=size+'%';q('.lyrics').style.fontSize=size/5+'px';controls[1].textContent=size+' %'}
+ tabs.forEach((b,k)=>b.onclick=()=>{q('.systems').hidden=!!k;q('.lyrics').hidden=!k;tabs.forEach((a,j)=>a.classList.toggle('selected',k===j));zoom(100);q('.overflow').scrollTop=0})
+ controls[0].onclick=()=>zoom(size-25);controls[1].onclick=()=>zoom(100);controls[2].onclick=()=>zoom(size+25)
+ controls[3].onclick=()=>{let full=q('.mus').classList.toggle('fullscreen');controls[3].textContent=full?'Retour':'Plein écran'}
+}
+
+const el=id=>document.getElementById(id), mime={pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}
+let key='',base='',token='',songs=[],filter='Tous'
+function setup(code){
+ let [ref,k,...rest]=code.trim().split(':')
+ if(rest.length||!/^([a-z0-9]{20})$/.test(ref)||!/^sb_publishable_[a-zA-Z0-9_-]{12,150}$/.test(k||''))throw Error('Vérifie la référence du projet et la clé publique sb_publishable_.')
+ base='https://'+ref+'.supabase.co';key=k
+}
+async function api(path,method='GET',data=null,type='application/json',extra={}){
+ let c=new AbortController(),timer=setTimeout(()=>c.abort(),data instanceof Blob?180000:30000)
+ try{
+ let headers={apikey:key,...extra}
+ if(token)headers.Authorization='Bearer '+token
+ if(data)headers['Content-Type']=type
+ let r=await fetch(base+path,{headers,method,body:data instanceof Blob?data:data?JSON.stringify(data):null,signal:c.signal,cache:'no-store'})
+ if(!r.ok)throw Error([400,401,403].includes(r.status)?'Accès ou données refusés. Vérifie les paramètres et reconnecte-toi.':'Erreur du service ('+r.status+').')
+ let t=await r.text();return t?JSON.parse(t):null
+ }catch(e){if(e.name==='AbortError'||e instanceof TypeError)throw Error('Connexion impossible. Vérifie Internet et le projet.');throw e}finally{clearTimeout(timer)}
+}
+async function catalogue(){
+ let a=[],page
+ do{page=await api('/rest/v1/sel_chants?select=*&order=numero.asc,lang.asc&limit=100&offset='+a.length);a.push(...page)}while(page.length===100)
+ return a
+}
+function link(x){return base+'/storage/v1/object/public/sel/'+x.fichier}
+function idOf(x){return x.lang+'-'+x.numero}
+function norm(v){return v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function button(txt,fn){let b=document.createElement('button');b.textContent=txt;b.onclick=fn;return b}
+function render(){
+ let list=el('list'),term=norm(el('q').value.trim());list.replaceChildren()
+ for(let x of songs){
+ if(filter!=='Tous'&&filter!==x.lang&&!(filter==='Favoris'&&favorites.has(idOf(x))))continue
+ if(term&&!norm(x.numero+' '+x.titre).includes(term)&&Number(term)!==x.numero)continue
+ let row=document.createElement('article');row.className='row'
+ let name=document.createElement('strong');name.textContent=x.numero+' · '+x.titre
+ let sub=document.createElement('small');sub.textContent=x.lang+'   /   '+x.fichier.split('.').pop().toUpperCase()
+ row.append(name,sub);actions(row,x);list.append(row)
+ }
+ if(!list.children.length)list.textContent=term?'Aucun résultat.':filter==='Favoris'?'Touche ☆ pour ajouter un chant.':'Aucune partition dans cette sélection.'
+}
+let favorites=new Set()
+el('q').oninput=render
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelector('.on').classList.remove('on');b.classList.add('on');filter=b.textContent;render()})
+async function readWord(f){
+ if(!f||!f.name.toLowerCase().endsWith('.docx')||f.size>20971520)throw Error('Choisis un DOCX de 20 Mo maximum.')
+ let buf=await f.arrayBuffer(),v=new DataView(buf),u16=p=>v.getUint16(p,true),u32=p=>v.getUint32(p,true)
+ let end=buf.byteLength-22
+ while(end>=0&&end>buf.byteLength-65600&&u32(end)!==0x06054b50)end--
+ if(end<0||u32(end)!==0x06054b50)throw Error('DOCX non reconnu.')
+ let pos=u32(end+16),decoder=new TextDecoder()
+ for(let i=0;i<u16(end+10);i++){
+ if(u32(pos)!==0x02014b50)break
+ let length=u16(pos+28),path=decoder.decode(new Uint8Array(buf,pos+46,length))
+ if(path==='word/document.xml'){
+ let offset=u32(pos+42),start=offset+30+u16(offset+26)+u16(offset+28)
+ let stream=new Blob([buf.slice(start,start+u32(pos+20))]).stream()
+ if(u16(pos+10)===8)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'))
+ else if(u16(pos+10)!==0)throw Error('Compression non prise en charge.')
+ let reader=stream.getReader(),xml='',size=0
+ while(true){let chunk=await reader.read();if(chunk.done)break;size+=chunk.value.length;if(size>6000000){await reader.cancel();throw Error('Document trop volumineux pour cet aperçu.')}xml+=decoder.decode(chunk.value,{stream:true})}
+ xml+=decoder.decode()
+ if(/<!DOCTYPE|<!ENTITY/i.test(xml))throw Error('Format XML non accepté.')
+ let dom=new DOMParser().parseFromString(xml,'application/xml')
+ let text=Array.from(dom.getElementsByTagNameNS('*','p'),p=>Array.from(p.getElementsByTagNameNS('*','*'),t=>({t:t.textContent,br:'\n',tab:' '})[t.localName]||'').join('')).join('\n').trim()
+ if(text)return text
+ break
+ }
+ pos+=46+length+u16(pos+30)+u16(pos+32)
+ }
+ throw Error('Aucun texte exploitable. Utilise la saisie manuelle.')
+}
+el('extract').onclick=async()=>{
+ try{el('raw').value=await readWord(el('file').files[0]);el('hint').textContent='Texte brut extrait. Contrôle les signes d’octave, les indices et les retours à la ligne.'}
+ catch(e){el('hint').textContent='Lecture impossible. Copie le texte ou saisis les voix.'}
+}
+function transferText(target){
+ let t=el('raw'),value=(t.value.slice(t.selectionStart,t.selectionEnd)||t.value).trim()
+ if(!value||el(target).value&&!confirm('Remplacer le texte du champ ?'))return
+ if(target==='notes')value=value.replace(/^[SATB][.)]\s*/gmi,'').replace(/[|│]+/g,' ').replace(/[ \t]*([:.])[ \t]*/g,'$1').replace(/[ \t]+/g,' ')
+ el(target).value=value;dirty();el(target).focus()
+}
+el('toNotes').onclick=()=>transferText('notes')
+el('toWords').onclick=()=>transferText('lyricsField')
+
+let editing=null,validated=''
+function readDraft(){
+ return {numero:Number(el('num').value),lang:el('lang').value,titre:el('titleField').value.trim(),partition_sol:el('type').value==='original'?null:{ton:el('ton').value.trim(),mesure:el('meter').value.trim(),notes:el('notes').value.trim(),paroles:el('lyricsField').value.trim()}}
+}
+function dirty(){validated='';el('preview').replaceChildren();el('checked').disabled=true;el('checked').checked=false;el('issue').textContent=''}
+function fill(x){
+ el('raw').value='';el('hint').textContent='';editing=x.fichier?x:null
+ el('file').value='';el('file').required=!editing
+ el('lang').value=x.lang;el('num').value=x.numero||'';el('titleField').value=x.titre
+ el('original').hidden=true;el('type').value=editing&&!x.partition_sol?'original':x.mode||'sol';formatMode()
+ let s=x.partition_sol||{}
+ for(let [k,n] of Object.entries({ton:'ton',meter:'mesure',notes:'notes',lyricsField:'paroles'}))el(k).value=s[n]||''
+ dirty()
+ if(editing)el('issue').textContent='Le fichier actuel sera conservé si tu ne choisis pas de nouveau document.'
+}
+function preview(){
+ dirty()
+ try{let x=readDraft();if(!x.titre||!x.numero)throw Error('Indique le numéro et le titre.')
+ if(x.partition_sol)mount(el('preview'),x);else originalPreview(x);validated=JSON.stringify(x);el('checked').disabled=false
+ el('issue').textContent=!x.partition_sol?'Original seul. Dans SOL, le PDF se lit directement et le fichier Word se télécharge.':'Alignement contrôlé. Vérifie les notes et les deux onglets avant de cocher la validation.'
+ }catch(e){el('issue').textContent=e.message}
+ el('issue').scrollIntoView()
+}
+el('publish').oninput=e=>{if(e.target.id!=='checked')dirty()}
+el('previewBtn').onclick=preview
+el('clearForm').onclick=()=>{if(confirm('Effacer les champs du formulaire ?')){fill({titre:'',lang:'Français'});el('publish').scrollIntoView()}}
+function note(t){el('notice').textContent=t;window.scrollTo(0,0)}
+async function reload(){songs=await catalogue();render()}
+let workspace='',draftKey='',expires=0,timer
+function clearSession(msg){
+ clearTimeout(timer);expires=0;token='';songs=[];editing=null;validated='';draftKey=''
+ el('private').hidden=true;el('credentials').hidden=false;document.body.classList.add('locked')
+ el('list').replaceChildren();el('draftList').replaceChildren();el('publish').reset();el('raw').value='';dirty();el('pw').value='';el('notice').textContent='';el('state').textContent=msg
+ window.scrollTo(0,0)
+}
+async function init(){
+ try{
+ let response=await fetch('./recueil.json',{cache:'no-store',credentials:'omit'})
+ if(!response.ok)throw Error()
+ let cfg=await response.json()
+ workspace=cfg.reference+':'+cfg.cle
+ setup(workspace)
+ for(let input of el('login').elements)input.disabled=false
+ el('state').textContent='Accès réservé aux administrateurs autorisés.'
+ }catch{el('state').textContent='La connexion à Supabase est en cours de configuration. La publication est désactivée.'}
+}
+el('login').onsubmit=async e=>{
+ e.preventDefault();let btn=e.target.querySelector('button');btn.disabled=true;token=''
+ try{
+ setup(workspace)
+ const auth=await api('/auth/v1/token?grant_type=password','POST',{email:el('email').value.trim(),password:el('pw').value})
+ token=auth.access_token
+ if(!token||!auth.user?.id||!(await api('/rest/v1/sel_admins?select=uid')).some(a=>a.uid===auth.user.id))throw Error('Ce compte ne dispose pas des droits administrateur.')
+ draftKey='sol-drafts-'+base+'-'+auth.user.id
+ await reload();draftsList()
+ el('identity').textContent=auth.user.email
+ el('private').hidden=false;el('credentials').hidden=true;document.body.classList.remove('locked')
+ el('send').hidden=false;el('libraryAdmin').hidden=false
+ const ttl=Math.min(+auth.expires_in||3600,3600)*1000-15000
+ expires=Date.now()+ttl;timer=setTimeout(()=>clearSession('Session terminée. Reconnecte-toi.'),ttl)
+ }catch(err){clearSession(err.message)}finally{el('pw').value='';btn.disabled=false}
+}
+document.addEventListener('visibilitychange',()=>{if(expires&&Date.now()>=expires)clearSession('Session terminée. Reconnecte-toi.')})
+el('logout').onclick=()=>{api('/auth/v1/logout?scope=local','POST').catch(()=>{});clearSession('Déconnexion effectuée.')}
+el('catalogueButton').onclick=()=>el('libraryAdmin').scrollIntoView()
+async function removeFile(name){await api('/storage/v1/object/sel','DELETE',{prefixes:[name]})}
+function actions(row,x){
+ let a=document.createElement('a');a.href=link(x);a.target='_blank';a.rel='noopener';a.textContent='Ouvrir'
+ row.append(a,button('Remplacer',()=>{fill(x);el('publish').scrollIntoView()}),button('Retirer',async()=>{
+ if(!confirm('Retirer le chant '+x.numero+' du recueil et supprimer son fichier ?'))return
+ try{await api('/rest/v1/sel_chants?fichier=eq.'+x.fichier,'DELETE');await reload();await removeFile(x.fichier);note('Chant retiré.')}catch(err){note(err.message+' Vérifie le recueil et le stockage.')}
+ }))
+}
+el('publish').onsubmit=async e=>{
+ e.preventDefault();el('send').disabled=true
+ try{
+ let x=readDraft()
+ if(!token||!el('checked').checked||validated!==JSON.stringify(x))throw Error('Connecte-toi et valide le nouvel aperçu.')
+ if(editing&&idOf(editing)!==idOf(x))throw Error('Pour changer de numéro ou de langue, crée un nouveau chant.')
+ let f=el('file').files[0]
+ let ext;if(f){ext=f.name.split('.').pop().toLowerCase()
+ let sig=Array.from(new Uint8Array(await f.slice(0,8).arrayBuffer())).map(v=>v.toString(16).padStart(2,'0')).join('')
+ if(!Object.hasOwn(mime,ext)||!sig.startsWith({pdf:'255044462d',doc:'d0cf11e0a1b11ae1',docx:'504b0304'}[ext])||f.size>20971520)throw Error('Choisis un PDF, DOC ou DOCX valide de 20 Mo maximum.')
+ x.fichier=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')+'.'+ext}else{x.fichier=editing.fichier}
+ await reload();let old=songs.find(y=>idOf(y)===idOf(x))
+ if(editing&&JSON.stringify(old)!==JSON.stringify(editing))throw Error('Le chant a changé. Recharge sa fiche.');if(old&&!confirm('Remplacer « '+old.titre+' » dans le recueil ?'))return
+ note('Envoi en cours…')
+ if(f)await api('/storage/v1/object/sel/'+x.fichier,'POST',f,mime[ext])
+ await api('/rest/v1/sel_chants?on_conflict=lang,numero','POST',x,'application/json',{Prefer:'resolution=merge-duplicates,return=minimal'})
+ el('publish').reset();fill({titre:'',lang:'Français'});await reload();note('Chant publié.')
+ if(old&&f)try{await removeFile(old.fichier)}catch{note('Chant publié. Vérifie la suppression de l’ancien document dans Storage.')}
+ }catch(err){note(err.message+' Vérifie le stockage si l’envoi a commencé.')}finally{el('send').disabled=false}
+}
+function closePreview(){let b=document.querySelector('.mus.fullscreen .tools button:last-child');if(b)b.click();return !!b}
+function readLocal(){return JSON.parse(localStorage.getItem(draftKey)||'{}')}
+function draftsList(){
+ let list=el('draftList'),entries=Object.entries(readLocal());list.replaceChildren()
+ el('draftNumber').textContent='Brouillons sur cet appareil ('+entries.length+')'
+ if(!entries.length)list.textContent='Aucun brouillon enregistré.'
+ for(let [id,x] of entries){
+ let row=document.createElement('div');row.className='row'
+ let text=document.createElement('strong');text.textContent=x.numero+' · '+x.titre+' · '+x.lang
+ let resume=button('Reprendre',()=>{if(el('titleField').value&&!confirm('Remplacer le formulaire actuel ?'))return;fill(x);el('publish').scrollIntoView();el('issue').textContent='Sélectionne de nouveau le document source.'})
+ let discard=button('Supprimer',()=>{if(!confirm('Effacer ce brouillon local ?'))return;let d=readLocal();delete d[id];localStorage.setItem(draftKey,JSON.stringify(d));draftsList()})
+ row.append(text,resume,discard);list.append(row)
+ }
+}
+el('saveDraft').onclick=()=>{
+ try{
+ let d=readLocal(),x=readDraft(),id=idOf(x)
+ if(!x.titre||!el('num').value||!el('num').checkValidity())throw Error('Renseigne le numéro et le titre.')
+ if(d[id]&&!confirm('Mettre à jour le brouillon n° '+x.numero+' en '+x.lang+' ?'))return
+ x.mode=el('type').value;x.partition_sol=x.partition_sol||{notes:el('notes').value,paroles:el('lyricsField').value,ton:el('ton').value,mesure:el('meter').value};d[id]=x;localStorage.setItem(draftKey,JSON.stringify(d));draftsList()
+ alert('Brouillon enregistré sur cet appareil. Conserve le document source séparément.')
+ }catch(e){alert(e.message)}
+}
+el('restore').onclick=()=>{el('localBox').open=true;el('localBox').scrollIntoView()}
+el('original').onclick=()=>{
+ let f=el('file').files[0]
+ if(!f)return alert('Choisis un fichier.')
+ if(!/\.(pdf|doc|docx)$/i.test(f.name))return alert('Type de fichier non admis.');let u=URL.createObjectURL(new Blob([f],{type:f.name.toLowerCase().endsWith('.pdf')?'application/pdf':'application/octet-stream'}));window.open(u,'_blank','noopener');setTimeout(()=>URL.revokeObjectURL(u),120000)
+}
+el('file').onchange=()=>{
+ const f=el('file').files[0];el('original').hidden=!f
+ if(!f)return
+ let m=f.name.match(/^(?:n[°º]?\s*)?(\d{1,5})[\s_.-]+(.+)\.(?:pdf|docx?)$/i)
+ if(m&&!editing&&!el('num').value&&!el('titleField').value){el('num').value=Number(m[1]);el('titleField').value=m[2].replace(/_/g,' ')}
+}
+el('choose').onclick=()=>{el('publish').scrollIntoView();el('file').click()}
+el('type').onchange=()=>{dirty();formatMode()}
+function formatMode(){
+ let raw=el('type').value==='original'
+ el('editPart').hidden=raw
+ el('consent').textContent=raw?' J’ai ouvert et vérifié le document original.':' J’ai comparé la partition et les paroles avec le document original.'
+ el('previewBtn').textContent=raw?'Contrôler le document':'Vérifier la mise en page'
+}
+function originalPreview(x){
+ let f=el('file').files[0]
+ if(!f&&!editing)throw Error('Sélectionne le fichier original.')
+ let p=document.createElement('p');p.textContent='N° '+x.numero+' · '+x.titre+' · '+x.lang+' · '+(f?f.name:editing.fichier.split('.').pop().toUpperCase())
+ el('preview').replaceChildren(p)
+}
+
+init()
+</script></body></html>
