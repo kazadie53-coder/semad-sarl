@@ -1,0 +1,58 @@
+name: Contrôle écran SEMAD
+on:
+  push:
+    branches: [controle-site-dec26]
+permissions:
+  contents: read
+jobs:
+  affichage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Vérifier la navigation et les dix devis hors ligne
+        run: |
+          python3 - <<'PY'
+          import subprocess,pathlib,re,html
+          p=pathlib.Path('index.html')
+          s=p.read_text()
+          s=s.replace('<head>',"""<head><meta http-equiv="Content-Security-Policy" content="connect-src 'none';form-action 'none';script-src 'self' 'unsafe-inline'; img-src 'self' data:;style-src 'self' 'unsafe-inline'">""")
+          s=s.replace('</body>',"""<script>
+          window.addEventListener('load',()=>{
+            const q=s=>document.querySelector(s),issues=[];
+            const check=(c,m)=>{if(!c)issues.push(m)};
+            try{
+             check(q('#slide-dots').children.length===5,'slider');
+             q('#slide-next').click();check(q('#slide-title').textContent.includes('pratique'),'next');
+             if(innerWidth<1101)q('.menu-toggle').click();
+             check(q('.navigation').offsetWidth>0,'nav');
+             q('[aria-controls=entreprise]').click();check(q('#entreprise').offsetWidth>0,'submenu');
+             q('.navigation a[href="#services"]').click();showView();
+             const items=[...document.querySelectorAll('#services .sector')];
+             check(items.length===10,'count');
+             for(let x of items){x.click();check(q('dialog').open,'dialog');q('#service-dialog-contact').click();showView();
+             check(q('#service').value===x.querySelector('strong').innerText.trim()||q('#service').value===x.querySelector('strong').textContent,'service '+x.dataset.service);
+             check(q('#quote-form').offsetWidth>0,'form');
+             location.hash='services';showView()}
+             q('#finder').value='telecoms';q('#finder').dispatchEvent(new Event('input'));check(items.filter(x=>!x.hidden).length===1,'search');
+             for(let id of [...pageViews,...relationViews]){
+              location.hash=id;showView();check(q('#'+id).offsetWidth>0,'hidden '+id);
+              check(document.documentElement.scrollWidth<=innerWidth+1,'overflow '+id+' '+document.documentElement.scrollWidth)
+             }
+             check(q('#career-form [type=file]').required,'cv');
+            }catch(e){issues.push(e.message)}
+            document.documentElement.dataset.check=JSON.stringify([innerWidth,...issues]);
+          });
+          </script></body>""")
+          p.write_text(s)
+          fail=False
+          for w in [360,412,820,1120,1360]:
+            result=subprocess.run(['google-chrome','--headless','--disable-gpu','--allow-file-access-from-files','--window-size='+str(w)+',820','--hide-scrollbars','--virtual-time-budget=3000','--dump-dom',p.resolve().as_uri()],capture_output=True,text=True,timeout=35)
+            match=re.search('data-check="([^"]*)"',result.stdout)
+            x=html.unescape(match.group(1)) if match else 'ERROR '+result.stderr[-230:]
+            print('SEMAD_CHECK',w,x,flush=True)
+            fail |= x!='['+str(w)+']'
+          assert not fail
+          PY
