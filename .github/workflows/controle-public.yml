@@ -43,13 +43,15 @@ jobs:
              }
              check(q('#career-form [type=file]').required,'cv');
             }catch(e){issues.push(e.message)}
-            document.documentElement.dataset.check=JSON.stringify([innerWidth,...issues]);
+            parent.document.body.dataset.check=document.documentElement.dataset.check=JSON.stringify([innerWidth,...issues]);
           });
           </script></body>""")
           p.write_text(s)
           fail=False
           for w in [360,412,820,1120,1360]:
-            result=subprocess.run(['google-chrome','--headless','--disable-gpu','--allow-file-access-from-files','--window-size='+str(w)+',820','--hide-scrollbars','--virtual-time-budget=3000','--dump-dom',p.resolve().as_uri()],capture_output=True,text=True,timeout=35)
+            frame=pathlib.Path('test-frame.html')
+            frame.write_text(f'<body style="margin:0"><iframe width="{w}" height="800" src="index.html" style="border:0" onload="document.body.dataset.check=this.contentDocument.documentElement.dataset.check"></iframe>')
+            result=subprocess.run(['google-chrome','--headless','--disable-gpu','--allow-file-access-from-files','--window-size='+str(w)+',820','--hide-scrollbars','--virtual-time-budget=3000','--dump-dom',frame.resolve().as_uri()],capture_output=True,text=True,timeout=35)
             match=re.search('data-check="([^"]*)"',result.stdout)
             x=html.unescape(match.group(1)) if match else 'ERROR '+result.stderr[-230:]
             print('SEMAD_CHECK',w,x,flush=True)
