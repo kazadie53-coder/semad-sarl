@@ -52,6 +52,7 @@ jobs:
             active=true;q('#password').value='test';q('#submit').click();await wait();
             check(calls===3&&!q('#dashboard').hidden&&q('#login').hidden&&sessionStorage.getItem(opts.storageKey),'valid');
             check([...q('#dashboard').querySelectorAll('a.tile:not([target])')].length===3,'apps');
+            check(q('#dashboard .welcome + section h2').textContent==='Applications','ordre');
             check(!q('#coordination')&&!q('#counts')&&!q('footer a')&&!q('#sigTile').hidden&&q('.grid').offsetWidth>0,'stats');
             check(document.documentElement.scrollWidth<=innerWidth+1,'layout');
             sessionStorage.setItem('semad-app-return','1');window.dispatchEvent(new Event('pagehide'));check(locked(),'hidden');
