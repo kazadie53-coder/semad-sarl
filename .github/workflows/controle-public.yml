@@ -12,58 +12,59 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Contrôler ERP et SIG hors ligne
+      - name: Tester la connexion du portail sans compte réel
         run: |
           cat > offline.js <<'JS'
-          const rows={
-           erp_agents:[{id:'user',nom_complet:'Test',fonction:'Test',departement_id:'a',actif:true}],
-           erp_agent_roles:[{role_code:'DG'}],
-           erp_departements:[{id:'a',nom:'Direction générale'},{id:'b',nom:'Finance et comptabilité'}],
-           erp_interdepartement_dossiers:[{id:'one',reference:'S1',titre:'Demande',nature:'Communication',departement_origine:'b',departement_courant:'a',priorite:'Urgente',statut:'Transmis',cree_le:'2026-01-01',modifie_le:'2026-01-01',echeance:'2026-01-01'}],
-           sig_dossiers:[{id:'x',service:'Marketing et communication',titre:'Test',statut:'Ouvert',created_at:'2026-01-02'}]
-          };
+          localStorage.setItem('semad-erp-auth','previous');
+          sessionStorage.setItem('semad-session-v2','previous');
           window.fetch=async()=>({ok:true,json:async()=>({})});
-          window.createClient=()=>({
-           auth:{onAuthStateChange(){},getSession:async()=>({data:{session:{user:{id:'user'}}}})},
-           from(table){const data=rows[table]||[];const r={data,count:data.length,maybeSingle(){return {data:data[0]} }};for(const name of ['select','eq','in','order','range','limit','gte','lt'])r[name]=()=>r;return r},
-           rpc:async(name,a)=>{if(name==='erp_interdepartement_action')rows.erp_interdepartement_dossiers[0].statut='En cours';return {data:true}}
-          });
-          window.addEventListener('error',e=>{document.body.dataset.error=e.message});
-          window.addEventListener('load',()=>setTimeout(async()=>{
-           const q=id=>document.querySelector(id),check=(x,m)=>{if(!x)throw Error(m)},wait=()=>new Promise(r=>setTimeout(r,40));
-           const btn=(root,t)=>[...document.querySelectorAll(root+' button')].find(b=>b.textContent===t);
-           try{
-           check(SemadOrg.departments.length===8,'org');
-           check(SemadOrg.guidance(100).includes('DG')&&SemadOrg.guidance(300).includes('information')&&SemadOrg.guidance(301).includes('préalable'),'seuil');
-           const f={id:'1',total:100,devise:'USD',type_document:'Facture',statut:'Validée',echeance:'2025-02-04'};
-           const result=SemadOrg.reconcile([f,{...f,id:'2',type_document:'Avoir',total:10,origine:'1'},{...f,id:'3',annule_le:'2024-02-01'},{...f,id:'4',type_document:'Pro forma'}],[{facture_id:'1',montant:35,ecriture_id:'x'}],[]);
-           check(result.totals[1].late===5500&&result.totals[0].due===0,'finance');
-           if(q('#modules')){
-           check(!q('main').hidden,'auth '+q('#loginmsg').textContent);
-           btn('#modules','Dossiers interservices').click();await wait();
-           check(q('.semad-flux article'),'flux '+q('#panel').textContent.slice(0,90));
-           btn('.semad-flux','Prendre en charge').click();await wait();check(btn('.semad-flux','Clôturer'),'action');
-           btn('#modules','Organisation et ROI').click();check(q('#panel details').open,'organisation');
-           btn('#modules','Rapprochement ventes et paiements').click();await wait();check(q('#panel').textContent.includes('Facturé net'),'ERP finance');
-           }else{
-           check(!q('#app').hidden,'auth SIG '+q('#msg').textContent);
-           check(q('#departments button').textContent.includes('Commerce1'),'commercial');
-           q('[data-view="flux"][type="button"]').click();await wait();check(q('#fluxSummary').textContent.includes('S1'),'flux SIG');
-           q('[data-view="fincontrole"][type="button"]').click();await wait();check(q('#finControl').textContent.includes('Facturé net'),'SIG finance');
+          let calls=0,active=true,opts;
+          window.createClient=(a,b,options)=>{
+           opts=options.auth;
+           return {
+           auth:{onAuthStateChange(){},getSession:async()=>{throw Error('automatic')},
+           signInWithPassword:async ({password})=>{
+            calls++;
+            if(password==='incorrect')return {error:true};
+            opts.storage.setItem(opts.storageKey,'simulated');
+            return {data:{session:{user:{id:'test'}}}};
+           },signOut:async()=>{}},
+           from:()=>({select(){return this},eq(){return this},async maybeSingle(){return {data:{actif:active,nom_complet:'Test'}}}})
            }
-           document.body.dataset.check='OK';
+          };
+          window.addEventListener('error',e=>document.body.dataset.error=e.message);
+          window.addEventListener('load',()=>setTimeout(async()=>{
+           const q=s=>document.querySelector(s),wait=()=>new Promise(r=>setTimeout(r,50));
+           const check=(v,m)=>{if(!v)throw Error(m)};
+           const locked=()=>q('#dashboard').hidden&&!q('#login').hidden&&q('#profileMenu').hidden;
+           try{
+            check(locked()&&!calls&&!localStorage.getItem('semad-erp-auth')&&!sessionStorage.getItem('semad-session-v2'),'startup');
+            check(opts.storage===sessionStorage&&!opts.detectSessionInUrl,'storage');
+            q('#email').value='agent@example.invalid';q('#password').value='test';
+            q('#password').dispatchEvent(new Event('input'));await wait();check(!calls&&locked(),'autofill');
+            q('#password').value='incorrect';q('#submit').click();await wait();
+            check(calls===1&&locked(),'invalid');
+            active=false;q('#password').value='test';q('#submit').click();await wait();
+            check(calls===2&&locked()&&!sessionStorage.getItem(opts.storageKey),'inactive');
+            active=true;q('#password').value='test';q('#submit').click();await wait();
+            check(calls===3&&!q('#dashboard').hidden&&q('#login').hidden&&sessionStorage.getItem(opts.storageKey),'valid');
+            check([...q('#dashboard').querySelectorAll('a.tile:not([target])')].length===3,'apps');
+            q('#logout').click();await wait();check(locked()&&!sessionStorage.getItem(opts.storageKey),'logout');
+            q('#password').value='test';q('#submit').click();await wait();
+            window.dispatchEvent(new Event('pagehide'));check(locked(),'history');
+            document.body.dataset.check='OK';
            }catch(e){document.body.dataset.check=e.message}
-          },350));
+          },200));
           JS
           python3 - <<'PY'
           from pathlib import Path
           import re,subprocess
           passed=True
-          for app in ['erp','sig']:
+          for app in ['portail']:
             p=Path(app)/'index.html'
             s=p.read_text()
             s=re.sub("import [^;]*createClient[^;]*;", "", s)
-            s=s.replace('<html lang="fr">',"""<html lang="fr"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline'; img-src 'self' data:;form-action 'none'"><script src="../offline.js"></script>""")
+            s=s.replace('<head>',"""<head><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline'; img-src 'self' data:;form-action 'none'"><script src="../offline.js"></script>""")
             assert 'Content-Security-Policy' in s and 'import {createClient}' not in s
             p.write_text(s)
             result=subprocess.run(['google-chrome','--headless','--disable-gpu','--allow-file-access-from-files','--virtual-time-budget=2200','--dump-dom',p.resolve().as_uri()],capture_output=True,text=True,timeout=35)

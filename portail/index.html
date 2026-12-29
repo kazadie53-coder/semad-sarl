@@ -11,10 +11,74 @@ body{background:#f4f6fa}header{padding:18px max(24px,calc((100vw - 1120px)/2));b
 .tile p{margin:4px 0 10px;font-size:13px}
 @media(max-width:540px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:14px;min-height:154px}.tile h3{font-size:14px}.tile p{font-size:12px}.tile::after{font-size:12px}header{padding:12px 16px}}
 @media(max-width:360px){.grid{grid-template-columns:1fr}.tile{min-height:125px}}
-</style></head><body><header><img src="../logo-semad.png" alt="Logo SEMAD"><div><h1>SEMAD SARL</h1><p>Saint Étienne Mwamba Développement</p></div><details class="profile-menu" id="profileMenu" hidden><summary aria-label="Menu du compte"><img id="portalphoto" alt="Photo de profil" hidden><span class="profile-fallback" aria-hidden="true">👤</span><span aria-hidden="true">⌄</span></summary><div class="profile-dropdown"><strong>Mon compte</strong><p id="identity"></p><button id="logout" type="button">Déconnexion</button></div></details></header><main><form id="login"><h2>Portail professionnel</h2><p>Identifiez-vous pour accéder à vos espaces de travail.</p><label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="username" required><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" required><button id="submit" disabled>Se connecter</button><p id="message" role="status">Initialisation…</p></form><section id="dashboard" hidden><div class="top"><div><p class="eyebrow">Espace professionnel sécurisé</p><h2>Bienvenue sur votre portail</h2></div></div><h2 class="section-label">Applications et services</h2><div class="grid"><a class="tile" href="../erp/" target="_blank" rel="noopener"><svg viewBox="0 0 48 48"><rect x="5" y="5" width="38" height="38" rx="4"/><path d="M5 17h38M19 17v26M25 24h12M25 31h12"/></svg><h3>Espace agents · ERP</h3><p>Gestion interne et services professionnels.</p></a><a class="tile" href="../sig/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 48 48"><rect x="5" y="5" width="38" height="38" rx="4"/><path d="M5 17h38M19 17v26M25 24h12M25 31h12"/></svg><h3>SIG-SEMAD</h3><p>Pilotage et suivi des dossiers. Accès DG, IT et administrateurs autorisés.</p></a><a class="tile" href="https://mail.zoho.com/" target="_blank" rel="noopener"><svg viewBox="0 0 48 48"><rect x="5" y="10" width="38" height="28" rx="4"/><path d="m5 13 19 14 19-14"/></svg><h3>Messagerie professionnelle</h3><p>Zoho Mail · Compte de messagerie distinct requis.</p></a><a class="tile" href="../qhse/" target="_blank" rel="noopener"><svg viewBox="0 0 48 48"><path d="M24 4 42 11v13c0 10-9 17-18 21C15 41 6 34 6 24V11z"/><path d="m15 24 6 6 12-13"/></svg><h3>E-Learning</h3><p>Formations professionnelles, évaluations et certificats.</p></a><a class="tile" href="../" target="_blank" rel="noopener"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><ellipse cx="24" cy="24" rx="9" ry="19"/><path d="M5 24h38M9 14h30M9 34h30"/></svg><h3>Site officiel</h3><p>Présentation, services et actualités.</p></a></div></section></main><footer>SEMAD SARL · Portail professionnel</footer><script type="module">
+</style></head><body><header><img src="../logo-semad.png" alt="Logo SEMAD"><div><h1>SEMAD SARL</h1><p>Saint Étienne Mwamba Développement</p></div><details class="profile-menu" id="profileMenu" hidden><summary aria-label="Menu du compte"><img id="portalphoto" alt="Photo de profil" hidden><span class="profile-fallback" aria-hidden="true">👤</span><span aria-hidden="true">⌄</span></summary><div class="profile-dropdown"><strong>Mon compte</strong><p id="identity"></p><button id="logout" type="button">Déconnexion</button></div></details></header><main><form id="login"><h2>Portail professionnel</h2><p>Confirmez votre adresse e-mail et votre mot de passe à chaque ouverture du portail.</p><label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="username" required><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" required><button id="submit" type="submit" disabled>Se connecter</button><p id="message" role="status">Initialisation…</p></form><section id="dashboard" hidden><div class="top"><div><p class="eyebrow">Espace professionnel sécurisé</p><h2>Bienvenue sur votre portail</h2></div></div><h2 class="section-label">Applications et services</h2><div class="grid"><a class="tile" href="../erp/" rel="noopener"><svg viewBox="0 0 48 48"><rect x="5" y="5" width="38" height="38" rx="4"/><path d="M5 17h38M19 17v26M25 24h12M25 31h12"/></svg><h3>Espace agents · ERP</h3><p>Gestion interne et services professionnels.</p></a><a class="tile" href="../sig/" rel="noopener noreferrer"><svg viewBox="0 0 48 48"><rect x="5" y="5" width="38" height="38" rx="4"/><path d="M5 17h38M19 17v26M25 24h12M25 31h12"/></svg><h3>SIG-SEMAD</h3><p>Pilotage et suivi des dossiers. Accès DG, IT et administrateurs autorisés.</p></a><a class="tile" href="https://mail.zoho.com/" target="_blank" rel="noopener"><svg viewBox="0 0 48 48"><rect x="5" y="10" width="38" height="28" rx="4"/><path d="m5 13 19 14 19-14"/></svg><h3>Messagerie professionnelle</h3><p>Zoho Mail · Compte de messagerie distinct requis.</p></a><a class="tile" href="../qhse/" rel="noopener"><svg viewBox="0 0 48 48"><path d="M24 4 42 11v13c0 10-9 17-18 21C15 41 6 34 6 24V11z"/><path d="m15 24 6 6 12-13"/></svg><h3>E-Learning</h3><p>Formations professionnelles, évaluations et certificats.</p></a><a class="tile" href="../" target="_blank" rel="noopener"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><ellipse cx="24" cy="24" rx="9" ry="19"/><path d="M5 24h38M9 14h30M9 34h30"/></svg><h3>Site officiel</h3><p>Présentation, services et actualités.</p></a></div></section></main><footer>SEMAD SARL · Portail professionnel</footer><script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const login=document.querySelector('#login'),dash=document.querySelector('#dashboard'),msg=document.querySelector('#message'),submit=document.querySelector('#submit');let client;
 function hide(){document.querySelector('#profileMenu').hidden=true;document.querySelector('#profileMenu').open=false;const img=document.querySelector('#portalphoto');img.hidden=true;img.removeAttribute('src');dash.hidden=true;login.hidden=false;document.querySelector('#identity').textContent=''}
-async function refresh(){hide();const {data:{session}}=await client.auth.getSession();if(!session)return;const r=await client.from('erp_agents').select('nom_complet,fonction,actif,photo_profil').eq('id',session.user.id).maybeSingle();if(r.error||!r.data?.actif){await client.auth.signOut();msg.textContent='Compte agent inactif ou non autorisé.';return}document.querySelector('#identity').textContent=[r.data.nom_complet,r.data.fonction].filter(Boolean).join(' · ');login.hidden=true;dash.hidden=false;document.querySelector('#profileMenu').hidden=false;const img=document.querySelector('#portalphoto');let url=session.user.user_metadata?.semad_photo;if(r.data.photo_profil){const signed=await client.storage.from('semad-photos-profil').createSignedUrl(r.data.photo_profil,3600);if(signed.data?.signedUrl)url=signed.data.signedUrl}if(url&&!document.querySelector('#profileMenu').hidden){img.src=url;img.hidden=false}}
-try{const res=await fetch('../admin/config.json',{cache:'no-store'});if(!res.ok)throw Error('Configuration indisponible');const cfg=await res.json();client=createClient(cfg.url,cfg.publishableKey,{auth:{storageKey:'semad-erp-auth'}});submit.disabled=false;msg.textContent='';login.onsubmit=async e=>{e.preventDefault();submit.disabled=true;msg.textContent='Connexion…';try{const {error}=await client.auth.signInWithPassword({email:document.querySelector('#email').value,password:document.querySelector('#password').value});if(error)throw Error('Identifiants incorrects.');msg.textContent='';await refresh()}catch(e){msg.textContent=e.message}finally{document.querySelector('#password').value='';submit.disabled=false}};document.querySelector('#logout').onclick=async()=>{await client.auth.signOut();hide()};client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')hide()});await refresh()}catch(e){msg.textContent=e.message||'Portail indisponible.'}
+const email=login.querySelector('#email'),password=login.querySelector('#password');
+let attempt=0,opened=false,entering=false;
+dash.addEventListener('click',e=>{const link=e.target.closest('a.tile');if(link&&!link.target&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){entering=true;setTimeout(()=>entering=false,1500)}});
+function lock(){
+  attempt++;opened=false;hide();password.value='';msg.textContent='';
+  submit.disabled=!client;
+}
+function clearSession(){
+  for(const key of ['semad-session-v2','semad-session-v2-user','semad-session-v2-code-verifier'])sessionStorage.removeItem(key);
+}
+lock();
+window.addEventListener('pagehide',lock);
+window.addEventListener('pageshow',event=>{
+  if(event.persisted){lock();location.reload()}
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&opened&&!entering){lock();clearSession()}
+});
+login.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!client||submit.disabled||opened||!login.reportValidity())return;
+  const ticket=++attempt;
+  submit.disabled=true;msg.textContent='Vérification des identifiants…';
+  try{
+    const {data,error}=await client.auth.signInWithPassword({email:email.value.trim(),password:password.value});
+    if(ticket!==attempt)return;
+    if(error||!data?.session?.user)throw Error('Connexion refusée. Vérifiez vos identifiants et votre connexion.');
+    const user=data.session.user;
+    const r=await client.from('erp_agents').select('nom_complet,fonction,actif,photo_profil').eq('id',user.id).maybeSingle();
+    if(ticket!==attempt)return;
+    if(r.error)throw Error('Vérification du compte indisponible. Réessayez.');
+    if(!r.data?.actif)throw Error('Compte agent inactif ou non autorisé.');
+    if(document.hidden)throw Error('Veuillez confirmer à nouveau vos identifiants.');
+    document.querySelector('#identity').textContent=[r.data.nom_complet,r.data.fonction].filter(Boolean).join(' · ');
+    opened=true;login.hidden=true;dash.hidden=false;document.querySelector('#profileMenu').hidden=false;
+    msg.textContent='';password.value='';
+    const img=document.querySelector('#portalphoto');
+    let url=user.user_metadata?.semad_photo;
+    if(r.data.photo_profil){
+      try{
+        const signed=await client.storage.from('semad-photos-profil').createSignedUrl(r.data.photo_profil,3600);
+        url=signed.data?.signedUrl||url;
+      }catch{}
+    }
+    if(ticket===attempt&&opened&&url){img.src=url;img.hidden=false}
+  }catch(e){
+    if(ticket===attempt){hide();opened=false;clearSession();msg.textContent=e.message||'Connexion impossible.'}
+  }finally{
+    if(ticket===attempt){password.value='';submit.disabled=false}
+  }
+});
+document.querySelector('#logout').onclick=async()=>{
+  lock();submit.disabled=true;
+  try{await client.auth.signOut()}
+  finally{clearSession();submit.disabled=false}
+};
+try{
+  clearSession();
+  try{localStorage.removeItem('semad-erp-auth')}catch{}
+  const res=await fetch('../admin/config.json',{cache:'no-store'});
+  if(!res.ok)throw Error('Configuration indisponible');
+  const cfg=await res.json();
+  client=createClient(cfg.url,cfg.publishableKey,{auth:{storageKey:'semad-session-v2',storage:window.sessionStorage,detectSessionInUrl:false}});
+  client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'&&opened)lock()});
+  submit.disabled=false;msg.textContent='';
+}catch{msg.textContent='Portail indisponible. Vérifiez la connexion et le stockage du navigateur.'}
 </script><script>document.addEventListener('click',e=>{const m=document.getElementById('profileMenu');if(m&&!m.contains(e.target))m.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.getElementById('profileMenu');if(m?.open){m.open=false;m.querySelector('summary').focus()}}});</script></body></html>
