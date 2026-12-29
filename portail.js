@@ -151,7 +151,7 @@ function showView() {
   relationCards.forEach(card => { card.hidden = !isRelation || card.id !== current; });
   if (relationsOverview) relationsOverview.hidden = current !== 'carrieres';
   if (relationsHeading) relationsHeading.hidden = isRelation;
-  document.title = (current === 'accueil' ? 'Commerce, formation et logistique à Kolwezi' : ({
+  document.title = (current === 'accueil' ? 'Commerce, formation et logistique en RDC' : ({
     apropos:'À propos',services:'Nos services',valeurs:'Nos valeurs',actualites:'Actualités',
     faq:'Questions fréquentes',galerie:'Galerie multimédia',devis:'Contact & devis',emplois:'Emplois & recrutement',fournisseurs:'Fournisseurs',
     clients:'Clients',partenaires:'Partenaires',investissement:'Investissement',suivi:'Suivi des demandes',carrieres:'Carrières & relations'
