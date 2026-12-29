@@ -20,7 +20,7 @@ jobs:
           s=p.read_text()
           s=s.replace('<head>',"""<head><meta http-equiv="Content-Security-Policy" content="connect-src 'none';form-action 'none';script-src 'self' 'unsafe-inline'; img-src 'self' data:;style-src 'self' 'unsafe-inline'">""")
           s=s.replace('</body>',"""<script>
-          window.addEventListener('load',()=>{
+          if(!location.search)parent.addEventListener('load',()=>{
             const q=s=>document.querySelector(s),issues=[];
             const check=(c,m)=>{if(!c)issues.push(m)};
             try{
@@ -32,16 +32,16 @@ jobs:
              q('.navigation a[href="#services"]').click();showView();
              const items=[...document.querySelectorAll('#services .sector')];
              check(items.length===10,'count');
-             for(let x of items){x.click();check(q('dialog').open,'dialog');
-             const panel=q('#service-dialog-content');
-             check(panel.innerText.length>950&&panel.clientHeight>150&&panel.scrollWidth<=panel.clientWidth+1,'article '+x.dataset.service);
-             panel.scrollTop=panel.scrollHeight;check(panel.scrollTop>0&&q('#service-dialog-contact').getBoundingClientRect().bottom<=innerHeight,'scroll');
-             q('.related-domain').click();check(panel.scrollTop===0&&q('#service-dialog-title').textContent!==x.querySelector('strong').textContent,'next domain');
-             q('.service-close').click();x.click();
-             q('#service-dialog-contact').click();showView();
-             check(q('#service').value===x.querySelector('strong').innerText.trim()||q('#service').value===x.querySelector('strong').textContent,'service '+x.dataset.service);
-             check(q('#quote-form').offsetWidth>0,'form');
-             location.hash='services';showView()}
+             check(!q('dialog') && items.every(x=>x.matches('a[href]')&&x.offsetWidth>0),'links');
+             check(new Set(items.map(x=>x.href)).size===10,'distinct');
+             for(const x of items) {
+                const d=parent.document.getElementById('d'+x.dataset.service).contentDocument;
+                check(d.URL===x.href&&d.querySelector('h1').textContent===x.querySelector('strong').textContent,'title');
+                check(d.documentElement.scrollWidth<=innerWidth+1,'overflow '+x.dataset.service);
+                check(d.querySelector('article').innerText.length>650&&!d.querySelector('dialog'),'copy');
+                const c=parent.document.getElementById('c'+x.dataset.service);
+                check(c.contentDocument.querySelector('#service').value===x.querySelector('strong').textContent,'quote '+x.dataset.service);
+             }
              q('#finder').value='cartouches';q('#finder').dispatchEvent(new Event('input'));check(items.filter(x=>!x.hidden).length===1,'topic');q('#finder').value='telecoms';q('#finder').dispatchEvent(new Event('input'));check(items.filter(x=>!x.hidden).length===1,'search');
              for(let id of [...pageViews,...relationViews]){
               location.hash=id;showView();check(q('#'+id).offsetWidth>0,'hidden '+id);
@@ -56,7 +56,11 @@ jobs:
           fail=False
           for w in [360,412,820,1120,1360]:
             frame=pathlib.Path('test-frame.html')
-            frame.write_text(f'<body style="margin:0"><iframe width="{w}" height="800" src="index.html" style="border:0" onload="document.body.dataset.check=this.contentDocument.documentElement.dataset.check"></iframe>')
+            tags=''
+            for i,file in enumerate(re.findall(r'data-service="[0-9]" href="([^"]+)"',s)[:10]):
+              url=re.search(r'class="cta" href="([^"]+)"',pathlib.Path(file).read_text())[1].replace('./?', 'index.html?')
+              tags+=f'<iframe id="d{i}" width="{w}" height="800" src="{file}"></iframe><iframe id="c{i}" width="{w}" height="800" src="{url}"></iframe>'
+            frame.write_text(f'<body style="margin:0"><iframe width="{w}" height="800" src="index.html"></iframe>'+tags)
             result=subprocess.run(['google-chrome','--headless','--disable-gpu','--allow-file-access-from-files','--window-size='+str(w)+',820','--hide-scrollbars','--virtual-time-budget=3000','--dump-dom',frame.resolve().as_uri()],capture_output=True,text=True,timeout=35)
             match=re.search('data-check="([^"]*)"',result.stdout)
             x=html.unescape(match.group(1)) if match else 'ERROR '+result.stderr[-230:]
