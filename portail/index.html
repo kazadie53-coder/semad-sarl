@@ -13,13 +13,36 @@
 </div></header>
 <main class="container">
 <div id="entry">
-<div class="cover"><div class="eyebrow">SEMAD SARL · RDC</div><h1>Portail professionnel</h1>
-<p>Accédez à vos applications professionnelles.</p></div>
-<form id="login" method="post">
+<div class="cover" style="position:relative;isolation:isolate;overflow:hidden">
+<div id="scene" aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;opacity:0"></div><div class="eyebrow">SEMAD SARL · RDC</div><h1>Portail professionnel</h1>
+<p>Accédez à vos applications professionnelles.</p>
+<div style="display:flex;gap:8px;margin-top:12px"><button type="button" id="pause" aria-label="Suspendre le diaporama">Ⅱ</button><button type="button" id="next" aria-label="Image suivante">→</button></div></div>
+<style>.cover button{background:#09284099;border:1px solid #ffffff94;color:white;padding:5px;width:42px;height:36px}.cover button:hover{background:#12334e}</style>
+<script>
+(()=>{
+ const scenes=['champ-mais','transport','coupe-couture','formation-informatique','securite-gardiennage'];
+ const layer=document.getElementById('scene'),pause=document.getElementById('pause');
+ let i=Math.floor(Math.random()*scenes.length),paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function advance(){
+  const n=i=(i+1)%scenes.length,img=new Image();
+  img.onload=()=>{
+   if(n!==i)return;
+   layer.style.backgroundImage='linear-gradient(165deg,#041d3580,#04203be8),url("'+img.src+'")';
+   layer.style.opacity=1;
+  };
+  img.src='../media/'+scenes[n]+'.jpg';
+ }
+ function label(){pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-label',paused?'Lire le diaporama':'Suspendre le diaporama')}
+ pause.onclick=()=>{paused=!paused;label()};
+ document.getElementById('next').onclick=advance;
+ label();advance();setInterval(()=>{if(!paused&&!document.hidden&&!document.getElementById('entry').hidden)advance()},6500);
+})();
+</script>
+<form id="login" method="post" onsubmit="return false">
 <h2>Connexion</h2><p>Utilisez vos identifiants professionnels.</p>
 <label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
 <label for="password">Mot de passe</label><div class="pass"><input id="password" type="password" autocomplete="current-password" required><button type="button" id="reveal" aria-pressed="false" aria-label="Afficher le mot de passe">Afficher</button></div>
-<button id="submit" type="submit" disabled>Se connecter <span aria-hidden="true">→</span></button>
+<button id="submit" type="button" disabled>Se connecter <span aria-hidden="true">→</span></button>
 <p id="message" role="status">Initialisation…</p>
 <details class="help"><summary>Besoin d’aide pour vous connecter ?</summary><p>Vérifiez votre adresse et votre mot de passe. Si votre accès reste bloqué, contactez votre responsable ou <a href="mailto:semad.developpementsarl@gmail.com">l’administration SEMAD</a>. Ne communiquez jamais votre mot de passe.</p></details>
 </form></div>
@@ -39,7 +62,7 @@ import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2
 const login=document.querySelector('#login'),dash=document.querySelector('#dashboard'),msg=document.querySelector('#message'),submit=document.querySelector('#submit');let client;
 function hide(){document.querySelector('#profileMenu').hidden=true;document.querySelector('#profileMenu').open=false;const img=document.querySelector('#portalphoto');img.hidden=true;img.removeAttribute('src');dash.hidden=true;login.hidden=false;document.querySelector('#identity').textContent=''}
 const email=login.querySelector('#email'),password=login.querySelector('#password');
-let attempt=0,opened=false,entering=false;
+let attempt=0,opened=false;
 const byId=id=>document.getElementById(id);
 function showPassword(show){
  password.type=show?'text':'password';
@@ -64,7 +87,19 @@ async function workspace(ticket,agent){
  byId('department').textContent=[agent.fonction,dept.value?.data?.nom].filter(Boolean).join(' · ');
 }
 
-dash.addEventListener('click',e=>{const link=e.target.closest('a[href]');if(link&&!link.target&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){entering=true;setTimeout(()=>entering=false,1500)}});
+const transit='semad-app-return';
+dash.addEventListener('click',e=>{
+ const link=e.target.closest('a.tile:not([target])');
+ if(link&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+  sessionStorage.setItem(transit,'1');
+  history.replaceState({fromPortal:true},'');
+ }
+});
+function returning(){
+ const nav=performance.getEntriesByType('navigation')[0]?.type;
+ const internal=['erp','sig','qhse'].some(app=>document.referrer.startsWith(new URL('../'+app+'/',location.href).href));
+ return sessionStorage.getItem(transit)==='1'&&((nav==='back_forward'&&history.state?.fromPortal)||(nav==='navigate'&&internal));
+}
 function lock(){
   attempt++;opened=false;hide();showPassword(false);
  byId('entry').hidden=false;byId('site').hidden=false;byId('sigTile').hidden=true;
@@ -73,31 +108,36 @@ function lock(){
   submit.disabled=!client;
 }
 function clearSession(){
-  for(const key of ['semad-session-v2','semad-session-v2-user','semad-session-v2-code-verifier'])sessionStorage.removeItem(key);
+  for(const key of [transit,'semad-session-v2','semad-session-v2-user','semad-session-v2-code-verifier'])sessionStorage.removeItem(key);
 }
 lock();
 window.addEventListener('pagehide',lock);
 window.addEventListener('pageshow',event=>{
-  if(event.persisted){lock();location.reload()}
+ if(event.persisted){
+  lock();
+  if(client&&sessionStorage.getItem(transit)==='1')connect(true);
+  else clearSession();
+ }
 });
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&opened&&!entering){lock();clearSession()}
+submit.addEventListener('click',event=>{
+ if(!event.isTrusted||!client||submit.disabled||opened||!login.reportValidity())return;
+ connect(false);
 });
-login.addEventListener('submit',async event=>{
-  event.preventDefault();
-  if(!client||submit.disabled||opened||!login.reportValidity())return;
+async function connect(resume){
+  sessionStorage.removeItem(transit);
   const ticket=++attempt;
   submit.disabled=true;msg.textContent='Vérification des identifiants…';
   try{
-    const {data,error}=await client.auth.signInWithPassword({email:email.value.trim(),password:password.value});
+    const {data,error}=resume?await client.auth.getUser():await client.auth.signInWithPassword({email:email.value.trim(),password:password.value});
     if(ticket!==attempt)return;
-    if(error||!data?.session?.user)throw Error('Connexion refusée. Vérifiez vos identifiants et votre connexion.');
-    const user=data.session.user;
+    const user=resume?data?.user:data?.session?.user;
+    if(error||!user)throw Error('Connexion refusée. Vérifiez vos identifiants et votre connexion.');
+
     const r=await client.from('erp_agents').select('nom_complet,fonction,actif,photo_profil,departement_id').eq('id',user.id).maybeSingle();
     if(ticket!==attempt)return;
     if(r.error)throw Error('Vérification du compte indisponible. Réessayez.');
     if(!r.data?.actif)throw Error('Compte agent inactif ou non autorisé.');
-    if(document.hidden)throw Error('Veuillez confirmer à nouveau vos identifiants.');
+    if(!resume&&document.hidden)throw Error('Veuillez confirmer à nouveau vos identifiants.');
     document.querySelector('#identity').textContent=[r.data.nom_complet,r.data.fonction].filter(Boolean).join(' · ');
     opened=true;login.hidden=true;dash.hidden=false;document.querySelector('#profileMenu').hidden=false;
     msg.textContent='';password.value='';
@@ -116,20 +156,21 @@ login.addEventListener('submit',async event=>{
   }finally{
     if(ticket===attempt){password.value='';showPassword(false);submit.disabled=false}
   }
-});
+}
 document.querySelector('#logout').onclick=async()=>{
   lock();submit.disabled=true;
   try{const r=await client.auth.signOut();if(r?.error)throw r.error}catch{msg.textContent='Portail verrouillé. Déconnexion distante non confirmée.'}
   finally{clearSession();submit.disabled=false}
 };
 try{
-  clearSession();
+  const resume=returning();
+  if(!resume)clearSession();
   try{localStorage.removeItem('semad-erp-auth')}catch{}
   const res=await fetch('../admin/config.json',{cache:'no-store'});
   if(!res.ok)throw Error('Configuration indisponible');
   const cfg=await res.json();
   client=createClient(cfg.url,cfg.publishableKey,{auth:{storageKey:'semad-session-v2',storage:window.sessionStorage,detectSessionInUrl:false}});
   client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'&&opened)lock()});
-  submit.disabled=false;msg.textContent='';
+  if(resume)await connect(true);else{submit.disabled=false;msg.textContent=''}
 }catch{msg.textContent='Portail indisponible. Vérifiez la connexion et le stockage du navigateur.'}
 </script><script>document.addEventListener('click',e=>{const m=document.getElementById('profileMenu');if(m&&!m.contains(e.target))m.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.getElementById('profileMenu');if(m?.open){m.open=false;m.querySelector('summary').focus()}}});</script></body></html>

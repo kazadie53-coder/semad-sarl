@@ -22,7 +22,7 @@ jobs:
           window.createClient=(a,b,options)=>{
            opts=options.auth;
            return {
-           auth:{onAuthStateChange(){},getSession:async()=>{throw Error('automatic')},
+           auth:{getUser:async()=>({data:{user:{id:'test'}}}),onAuthStateChange(){},getSession:async()=>{throw Error('automatic')},
            signInWithPassword:async ({password})=>{
             calls++;
             if(password==='incorrect')return {error:true};
@@ -43,6 +43,8 @@ jobs:
             check(opts.storage===sessionStorage&&!opts.detectSessionInUrl,'storage');
             q('#email').value='agent@example.invalid';q('#password').value='test';
             q('#password').dispatchEvent(new Event('input'));await wait();check(!calls&&locked(),'autofill');
+            q('#login').requestSubmit();q('#submit').click();await wait();check(!calls&&locked(),'implicit');
+            window.allowTest=true;
             q('#password').value='incorrect';q('#submit').click();await wait();
             check(calls===1&&locked(),'invalid');
             active=false;q('#password').value='test';q('#submit').click();await wait();
@@ -52,6 +54,9 @@ jobs:
             check([...q('#dashboard').querySelectorAll('a.tile:not([target])')].length===3,'apps');
             check(!q('#coordination')&&!q('#counts')&&!q('footer a')&&!q('#sigTile').hidden&&q('.grid').offsetWidth>0,'stats');
             check(document.documentElement.scrollWidth<=innerWidth+1,'layout');
+            sessionStorage.setItem('semad-app-return','1');window.dispatchEvent(new Event('pagehide'));check(locked(),'hidden');
+            window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));await wait();
+            check(!q('#dashboard').hidden&&calls===3,'return');
             q('#logout').click();await wait();check(locked()&&!sessionStorage.getItem(opts.storageKey),'logout');
             q('#password').value='test';q('#submit').click();await wait();
             check(q('#sigTile').hidden,'rights');window.dispatchEvent(new Event('pagehide'));check(locked(),'history');
@@ -71,6 +76,8 @@ jobs:
             s=re.sub("import [^;]*createClient[^;]*;", "", s)
             s=s.replace('<head>',"""<head><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline'; img-src 'self' data:;form-action 'none'"><script src="../offline.js"></script>""")
             assert 'Content-Security-Policy' in s and 'import {createClient}' not in s
+            assert '!event.isTrusted||' in s and 'signInWithPassword' not in erp and 'Bonne année' in erp
+            s=s.replace('!event.isTrusted||','(!event.isTrusted&&!window.allowTest)||')
             p.write_text(s)
             for width in [390,1280]:
               result=subprocess.run(['google-chrome','--headless','--disable-gpu','--window-size='+str(width)+',850','--allow-file-access-from-files','--virtual-time-budget=2200','--dump-dom',p.resolve().as_uri()],capture_output=True,text=True,timeout=35)
