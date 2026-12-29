@@ -32,11 +32,17 @@ jobs:
              q('.navigation a[href="#services"]').click();showView();
              const items=[...document.querySelectorAll('#services .sector')];
              check(items.length===10,'count');
-             for(let x of items){x.click();check(q('dialog').open,'dialog');q('#service-dialog-contact').click();showView();
+             for(let x of items){x.click();check(q('dialog').open,'dialog');
+             const panel=q('#service-dialog-content');
+             check(panel.innerText.length>950&&panel.clientHeight>150&&panel.scrollWidth<=panel.clientWidth+1,'article '+x.dataset.service);
+             panel.scrollTop=panel.scrollHeight;check(panel.scrollTop>0&&q('#service-dialog-contact').getBoundingClientRect().bottom<=innerHeight,'scroll');
+             q('.related-domain').click();check(panel.scrollTop===0&&q('#service-dialog-title').textContent!==x.querySelector('strong').textContent,'next domain');
+             q('.service-close').click();x.click();
+             q('#service-dialog-contact').click();showView();
              check(q('#service').value===x.querySelector('strong').innerText.trim()||q('#service').value===x.querySelector('strong').textContent,'service '+x.dataset.service);
              check(q('#quote-form').offsetWidth>0,'form');
              location.hash='services';showView()}
-             q('#finder').value='telecoms';q('#finder').dispatchEvent(new Event('input'));check(items.filter(x=>!x.hidden).length===1,'search');
+             q('#finder').value='cartouches';q('#finder').dispatchEvent(new Event('input'));check(items.filter(x=>!x.hidden).length===1,'topic');q('#finder').value='telecoms';q('#finder').dispatchEvent(new Event('input'));check(items.filter(x=>!x.hidden).length===1,'search');
              for(let id of [...pageViews,...relationViews]){
               location.hash=id;showView();check(q('#'+id).offsetWidth>0,'hidden '+id);
               check(document.documentElement.scrollWidth<=innerWidth+1,'overflow '+id+' '+document.documentElement.scrollWidth)
