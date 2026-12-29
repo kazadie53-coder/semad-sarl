@@ -53,16 +53,7 @@ window.circuitModule=function(module,panel){
  metric('Commandes à encaisser',orders.filter(x=>x.statut==='Préparée').length,'Commerce → Caisse');
  metric('Payées à livrer',orders.filter(x=>x.statut==='Payée').length,'Paiement enregistré');
  metric('Commandes livrées',orders.filter(x=>x.statut==='Livrée').length,'Marchandise remise');
- el('h3',content,'Situation des stocks disponibles');
- const tbl=el('table',content);const hd=el('tr',tbl);
- for(const h of ['Produit','Production','Magasin central','Point de vente','Réservé','Disponible vente'])el('th',hd,h);
- const active=orders.filter(o=>o.statut==='Préparée'||o.statut==='Payée');
- for(const prod of pOpts){const val=lieu=>Number(stocks.find(x=>x.produit_id===prod.id&&x.lieu===lieu)?.quantite||0);
- const reserved=sum(lines.filter(x=>x.produit_id===prod.id&&active.some(o=>o.id===x.commande_id)),'quantite');
- const tr=el('tr',tbl);for(const value of [prod.designation,num(val('PRODUCTION')),num(val('CENTRAL')),num(val('VENTE')),num(reserved),num(val('VENTE')-reserved)])el('td',tr,value);
- if(val('PRODUCTION')+val('CENTRAL')+val('VENTE')<=Number(prod.seuil))tr.style.background='#fff1da';
- }
- if(!pOpts.length)line(content,'Aucun article actif. Commencez par enregistrer un produit dans le catalogue.');
+ window.semadInventory.render(content,products,stocks,orders,lines);
  el('h3',content,'Encaissements issus des commandes intégrées');
  for(const dev of ['CDF','USD']){const paid=orders.filter(x=>x.devise===dev&&['Payée','Livrée'].includes(x.statut));const total=sum(paid,'total');line(content,dev+' — '+num(total)+' encaissé sur '+paid.length+' commande(s)');}
  line(content,'Ces indicateurs sont calculés uniquement sur la nouvelle chaîne commerciale. Ils ne représentent pas le solde comptable global de SEMAD SARL.');
