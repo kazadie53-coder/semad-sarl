@@ -14,7 +14,7 @@
 <main class="container">
 <div id="entry">
 <div class="cover"><div class="eyebrow">SEMAD SARL · RDC</div><h1>Portail professionnel</h1>
-<p>Accédez à vos applications et suivez les dossiers de votre département.</p></div>
+<p>Accédez à vos applications professionnelles.</p></div>
 <form id="login" method="post">
 <h2>Connexion</h2><p>Utilisez vos identifiants professionnels.</p>
 <label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
@@ -25,15 +25,7 @@
 </form></div>
 <section id="dashboard" hidden>
 <div class="welcome"><div><div class="eyebrow">Mon espace de travail</div><h1 id="welcome" tabindex="-1"></h1><p id="department"></p></div><button type="button" id="exit">Déconnexion</button></div>
-<section id="coordination"><div class="head"><h2>Dossiers interservices</h2><button id="reload" type="button">Actualiser</button></div>
-<p id="sync" role="status"></p>
-<div id="counts" hidden>
-<a href="../erp/?flux=mine"><span>À traiter par mon service</span><b id="mine"></b></a>
-<a href="../erp/?flux=late"><span>En retard</span><b id="late"></b></a>
-<a href="../erp/?flux=sent"><span>Dossiers envoyés</span><b id="sent"></b></a>
-</div>
-<div class="links"><a class="primary" href="../erp/?flux=new">Transmettre un dossier →</a><a href="../erp/?flux=all">Consulter le registre</a><a href="../erp/?flux=notices">Notifications <span id="avis"></span></a><a href="../erp/?flux=rules">Organisation et ROI</a></div></section>
-<section><h2>Applications</h2><div class="grid">
+<section style="margin-top:26px"><h2>Applications</h2><div class="grid">
 <a class="tile" href="../erp/" rel="noopener"><svg viewBox="0 0 48 48"><rect x="5" y="5" width="38" height="38" rx="4"/><path d="M5 17h38M19 17v26M25 24h12M25 31h12"/></svg><h3>ERP-SEMAD</h3><p>Opérations, stocks, finances et gestion du personnel.</p></a>
 <a class="tile" id="sigTile" hidden href="../sig/" rel="noopener noreferrer"><svg viewBox="0 0 48 48"><path d="M5 5v38h38M14 34V22m10 12V10m10 24V17"/></svg><h3>SIG-SEMAD</h3><p>Indicateurs, objectifs et rapports de direction.</p></a>
 <a class="tile" href="../qhse/" rel="noopener"><svg viewBox="0 0 48 48"><path d="M3 17l21-10 21 10-21 10zM10 21v14q14 9 28 0V21m7-4v19"/></svg><h3>E-Learning</h3><p>Formations professionnelles, évaluations et certificats.</p></a>
@@ -41,13 +33,13 @@
 <a class="tile" href="../" target="_blank" rel="noopener"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><ellipse cx="24" cy="24" rx="9" ry="19"/><path d="M5 24h38M9 14h30M9 34h30"/></svg><h3>Site officiel</h3><p>Activités, actualités et contacts de SEMAD SARL.</p></a>
 </div></section>
 </section>
-</main><footer class="container"><span>SEMAD SARL · République démocratique du Congo</span><a href="../politique-confidentialite.html">Confidentialité</a></footer>
+</main><footer class="container"><span>SEMAD SARL · République démocratique du Congo</span></footer>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const login=document.querySelector('#login'),dash=document.querySelector('#dashboard'),msg=document.querySelector('#message'),submit=document.querySelector('#submit');let client;
 function hide(){document.querySelector('#profileMenu').hidden=true;document.querySelector('#profileMenu').open=false;const img=document.querySelector('#portalphoto');img.hidden=true;img.removeAttribute('src');dash.hidden=true;login.hidden=false;document.querySelector('#identity').textContent=''}
 const email=login.querySelector('#email'),password=login.querySelector('#password');
-let attempt=0,opened=false,entering=false,departmentId=null,timer,request=0;
+let attempt=0,opened=false,entering=false;
 const byId=id=>document.getElementById(id);
 function showPassword(show){
  password.type=show?'text':'password';
@@ -57,44 +49,12 @@ function showPassword(show){
 }
 byId('reveal').onclick=()=>showPassword(password.type==='password');
 byId('exit').onclick=()=>byId('logout').click();
-byId('reload').onclick=()=>updateInbox();
-async function updateInbox(){
- if(!opened||!departmentId)return;
- const current=++request;
- byId('reload').disabled=true;
- byId('sync').textContent='Actualisation…';
- const count=()=>client.from('erp_interdepartement_dossiers').select('id',{head:true,count:'exact'});
- const d=new Date(),day=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
- try{
-   const notices=['erp_notifications','erp_messages_internes'].map(t=>client.from(t).select('id',{head:true,count:'exact'}).eq('lu',false));
-   const [result,counts]=await Promise.all([Promise.all([
-     count().eq('departement_courant',departmentId).in('statut',['Transmis','En cours']),
-     count().in('statut',['Transmis','En cours']).lt('echeance',day),
-     count().eq('departement_origine',departmentId)
-   ]),Promise.all(notices)]);
-   if(current!==request||!opened)return;
-   byId('avis').textContent=counts.every(x=>!x.error&&Number.isInteger(x.count))?'('+counts.reduce((a,x)=>a+x.count,0)+')':'';
-   if(result.some(r=>r.error||!Number.isInteger(r.count)))throw Error('Indisponible');
-   ['mine','late','sent'].forEach((id,i)=>byId(id).textContent=result[i].count);
-   byId('counts').hidden=false;
-   byId('sync').textContent='Dossiers accessibles à votre compte · Mis à jour à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
- }catch{
-   if(current!==request)return;
-   byId('counts').hidden=true;
-   byId('sync').textContent='Suivi indisponible. Vérifiez la connexion ou contactez l’administration.';
- }finally{if(current===request)byId('reload').disabled=false}
-}
 async function workspace(ticket,agent){
  byId('entry').hidden=true;byId('site').hidden=true;
  byId('welcome').textContent=agent.nom_complet||'Mon espace';
  byId('welcome').focus({preventScroll:true});
- departmentId=agent.departement_id;
+ const departmentId=agent.departement_id;
  byId('department').textContent=agent.fonction||'';
- if(!departmentId){
-  byId('reload').disabled=true;byId('sync').textContent='Aucune unité affectée. Contactez votre responsable.';
- }else{
-  updateInbox();timer=setInterval(()=>{if(!document.hidden)updateInbox()},60000);
- }
  const [rights,dept]=await Promise.allSettled([
   client.rpc('sig_acces'),
   departmentId?client.from('erp_departements').select('nom').eq('id',departmentId).maybeSingle():null
@@ -106,9 +66,9 @@ async function workspace(ticket,agent){
 
 dash.addEventListener('click',e=>{const link=e.target.closest('a[href]');if(link&&!link.target&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){entering=true;setTimeout(()=>entering=false,1500)}});
 function lock(){
-  attempt++;request++;clearInterval(timer);opened=false;hide();showPassword(false);departmentId=null;
- byId('entry').hidden=false;byId('site').hidden=false;byId('counts').hidden=true;byId('sigTile').hidden=true;
- for(const id of ['avis','welcome','department','mine','late','sent','sync'])byId(id).textContent='';
+  attempt++;opened=false;hide();showPassword(false);
+ byId('entry').hidden=false;byId('site').hidden=false;byId('sigTile').hidden=true;
+ for(const id of ['welcome','department'])byId(id).textContent='';
  password.value='';msg.textContent='';
   submit.disabled=!client;
 }

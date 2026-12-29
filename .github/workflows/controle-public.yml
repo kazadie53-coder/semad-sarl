@@ -50,7 +50,7 @@ jobs:
             active=true;q('#password').value='test';q('#submit').click();await wait();
             check(calls===3&&!q('#dashboard').hidden&&q('#login').hidden&&sessionStorage.getItem(opts.storageKey),'valid');
             check([...q('#dashboard').querySelectorAll('a.tile:not([target])')].length===3,'apps');
-            check(!q('#counts').hidden&&q('#mine').textContent==='2'&&!q('#sigTile').hidden,'stats');
+            check(!q('#coordination')&&!q('#counts')&&!q('footer a')&&!q('#sigTile').hidden&&q('.grid').offsetWidth>0,'stats');
             check(document.documentElement.scrollWidth<=innerWidth+1,'layout');
             q('#logout').click();await wait();check(locked()&&!sessionStorage.getItem(opts.storageKey),'logout');
             q('#password').value='test';q('#submit').click();await wait();
@@ -62,6 +62,8 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re,subprocess
+          erp=Path('erp/index.html').read_text()
+          assert 'const navigation={"People"' in erp and 'Dossiers ouverts (' not in erp
           passed=True
           for app in ['portail']:
             p=Path(app)/'index.html'
@@ -77,50 +79,3 @@ jobs:
               passed &= bool(m and 'data-check="OK"' in m[0] and 'data-error=' not in m[0])
           assert passed
           PY
-      - name: Vérifier les transmissions sur PostgreSQL local isolé
-        if: always()
-        run: |
-          pg="$(pg_config --bindir)"
-          "$pg/initdb" -D "$RUNNER_TEMP/pg" --auth-local=trust --auth-host=reject >/dev/null
-          "$pg/pg_ctl" -D "$RUNNER_TEMP/pg" -o "-k $RUNNER_TEMP -c listen_addresses=''" -w start
-          export PGHOST="$RUNNER_TEMP" PGDATABASE=postgres
-          psql -X -v ON_ERROR_STOP=1 <<'SQL'
-          create role anon;
-          create role authenticated;
-          create schema auth;
-          create function auth.uid() returns uuid language sql stable as $$ select current_setting('app.uid')::uuid $$;
-          create table public.erp_departements(id uuid primary key);
-          create table public.erp_agents(id uuid primary key,departement_id uuid,actif boolean);
-          create function public.erp_agent_actif() returns boolean language sql stable as $$ select actif from public.erp_agents where id=auth.uid() $$;
-          create function public.erp_a_role(text) returns boolean language sql stable as $$ select false $$;
-          insert into erp_departements select md5(i::text)::uuid from generate_series(1,3)i;
-          insert into erp_agents select id,id,true from erp_departements;
-          \i erp/sql/circuits-interdepartementaux.sql
-          \i erp/sql/circuits-interdepartementaux.sql
-          set role authenticated;
-          do $body$
-          declare
-           a uuid:=md5('1')::uuid; b uuid:=md5('2')::uuid; c uuid:=md5('3')::uuid; d uuid;
-          begin
-           perform set_config('app.uid',a::text,true);
-           d:=public.erp_interdepartement_creer('Dossier','Besoin interne','Test de transmission',b);
-           perform set_config('app.uid',c::text,true);
-           assert (select count(*) from public.erp_interdepartement_dossiers)=0;
-           assert (select count(*) from public.erp_interdepartement_etapes)=0;
-           perform set_config('app.uid',b::text,true);
-           assert (select count(*) from public.erp_interdepartement_dossiers)=1;
-           perform public.erp_interdepartement_action(d,'prendre');
-           perform public.erp_interdepartement_action(d,'transmettre','Pour contrôle',c);
-           perform set_config('app.uid',c::text,true);
-           perform public.erp_interdepartement_action(d,'prendre');
-           perform public.erp_interdepartement_action(d,'terminer','Dossier traité');
-           perform set_config('app.uid',a::text,true);
-           assert (select count(*) from public.erp_interdepartement_etapes)=5;
-           assert (select statut from public.erp_interdepartement_dossiers where id=d)='Terminé';
-           d:=public.erp_interdepartement_creer('Dossier','Autre besoin','Un document incomplet',b);
-           perform set_config('app.uid',b::text,true);
-           perform public.erp_interdepartement_action(d,'rejeter','Document incomplet');
-           assert (select statut from public.erp_interdepartement_dossiers where id=d)='Rejeté';
-          end $body$;
-          SQL
-          echo 'SEMAD_CHECK PostgreSQL OK'
