@@ -1,30 +1,9 @@
 (function(){
 'use strict';
-const TYPES=[
- ['Secrétariat','Courrier et correspondances','Secrétariat → Direction → Service concerné'],
- ['Ressources humaines','Recrutement et intégration','Demande de personnel → RH → Direction → Service'],
- ['Ressources humaines','Congés et absences','Agent / Service → RH → Direction'],
- ['Finance et comptabilité','Demande de paiement','Service demandeur → Finance → Direction → Trésorerie'],
- ['Finance et comptabilité','Contrôle de dépense','Demande → Contrôle interne → Finance'],
- ['Logistique','Demande d’approvisionnement','Service demandeur → Logistique → Achats → Réception'],
- ['Logistique','Maintenance et transport','Service demandeur → Logistique → Exécution'],
- ['Commerce','Prospection commerciale','Marketing → Commerce → Direction'],
- ['Commerce','Contrat et partenariat','Commerce → Juridique → Direction'],
- ['Agriculture et élevage','Demande de consommables','Production → Logistique → Production'],
- ['Agriculture et élevage','Incident de production','Production → QHSE → Direction'],
- ['Sécurité et gardiennage','Incident de site','Chef de site → Sécurité → Direction / QHSE'],
- ['Sécurité et gardiennage','Demande de renfort','Site → Sécurité → RH'],
- ['QHSE','Non-conformité / action corrective','Service concerné → QHSE → Direction'],
- ['Juridique','Revue de contrat','Service demandeur → Juridique → Direction'],
- ['Contrôle interne','Audit et recommandation','Contrôle interne → Département → Direction'],
- ['Formation professionnelle','Demande de formation','Service → Formation → RH → Direction'],
- ['Informatique','Support informatique','Service demandeur → IT → Service demandeur'],
- ['Marketing et communication','Campagne et communication','Marketing → Direction → Commerce'],
- ['Direction générale','Décision et instruction','Direction → Service concerné → Direction']
-];
+const TYPES=SemadOrg.routes.map(([name,i,path])=>[SemadOrg.units[i],name,path]);
 const $=(tag,parent,content)=>{const n=document.createElement(tag);if(content!==undefined)n.textContent=content;parent.append(n);return n};
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function button(parent,title,click){const b=$('button',parent,title);b.type='button';b.onclick=async()=>{b.disabled=true;try{await click()}catch(e){const status=parent.closest('.semad-flux')?.previousElementSibling;if(status)status.textContent='Action impossible : '+e.message;else alert(e.message)}finally{b.disabled=false}};return b}
+function button(parent,title,click){const b=$('button',parent,title);b.type='button';b.onclick=async()=>{b.disabled=true;try{await click()}catch(e){const status=parent.closest('.semad-flux')?.previousElementSibling;if(status){status.textContent='Action impossible · '+e.message;status.scrollIntoView({block:'center'})}else alert(e.message)}finally{b.disabled=false}};return b}
 function pick(parent,label,items){const l=$('label',parent,label);const e=$('select',l);e.required=true;for(const [v,t] of items)e.add(new Option(t,v));return e}
 window.erpInterdepartement=function(host,client,profile,options={}){
  if(!client){$('p',host,'Connexion ERP indisponible. Reconnectez-vous.');return}
@@ -34,6 +13,8 @@ window.erpInterdepartement=function(host,client,profile,options={}){
  if(!orig){status.textContent='Aucun département associé au compte ERP. Contactez l’administration.';return}
  const title=$('h3',box,'Circuits de travail entre départements');
  $('p',box,'Chaque service saisit son dossier une fois. Le service destinataire le prend en charge, peut le transmettre à un autre service, puis clôture ou rejette avec un motif. La Direction suit les opérations.');
+ SemadOrg.handbook(box);
+ $('p',box,'Les parcours proposés orientent la transmission. Le destinataire doit être habilité. Une clôture ne remplace ni une approbation écrite ni un mandat de signature.');
  const template=$('section',box);
  $('h4',template,'Modèles de fonctionnement par département');
  const templatePick=pick(template,'Type de circuit',TYPES.map((x,i)=>[String(i),x[1]+' — '+x[0]]));
@@ -50,26 +31,43 @@ window.erpInterdepartement=function(host,client,profile,options={}){
  const submit=$('button',create,'Transmettre le dossier');submit.type='submit';submit.className='primary';
  const listTitle=$('h3',box,'Registre interservices');
  const query=$('input',box);query.type='search';query.placeholder='Rechercher référence, objet, département…';
+ const mode=pick(box,'Afficher',[['all','Tous les dossiers accessibles'],['mine','À traiter par mon service'],['sent','Envoyés par mon service'],['late','En retard'],['urgent','Urgents ou critiques ouverts'],['done','Terminés ou rejetés']]);
+ mode.onchange=()=>render();
  const list=$('div',box);
+ create.hidden=true;submit.disabled=true;
  const refresh=button(box,'Actualiser les dossiers',()=>load());
  let depts=[],rows=[],events=[];
  const depName=id=>depts.find(d=>d.id===id)?.nom||'Département';
- const setter=()=>{const x=TYPES[Number(templatePick.value)];nt.value=x[1];if(!titleInput.value)titleInput.placeholder='Objet : '+x[1];const target=norm((x[2].split('→')[1]||'').trim()).split(' ')[0];const dest=target?depts.find(d=>d.id!==orig&&norm(d.nom).includes(target)):null;if(dest)dep.value=dest.id};
+ const destinationName=d=>SemadOrg.unit(d.nom)===d.nom?d.nom:SemadOrg.unit(d.nom)+' · '+d.nom;
+ const setter=()=>{const x=TYPES[Number(templatePick.value)];nt.value=x[1];
+ const matches=depts.filter(d=>d.id!==orig&&SemadOrg.unit(d.nom)===x[0]);
+ dep.value=matches.length===1?matches[0].id:'';
+ };
  templatePick.addEventListener('change',setter);
- async function rpc(name,args){const {data,error}=await client.rpc(name,args);if(error)throw Error(error.message);return data}
- async function load(){status.textContent='Synchronisation des services…';try{
-  const [dr,rr,er]=await Promise.all([client.from('erp_departements').select('id,nom').order('nom'),
-    client.from('erp_interdepartement_dossiers').select('*').order('cree_le',{ascending:false}).limit(300),
-    client.from('erp_interdepartement_etapes').select('*').order('cree_le',{ascending:false}).limit(900)]);
-  for(const r of [dr,rr,er])if(r.error)throw Error(r.error.message);
-  depts=dr.data||[];rows=rr.data||[];events=er.data||[];dep.replaceChildren();
-  for(const d of depts.filter(d=>d.id!==orig))dep.add(new Option(d.nom,d.id));
-  if(!nt.value)setter();render();status.textContent=rows.length+' dossier(s) accessible(s).';
- }catch(e){status.textContent='Erreur de lecture : '+e.message;list.replaceChildren();}}
- function render(){list.replaceChildren();const term=norm(query.value);const visible=rows.filter(x=>!term||norm([x.reference,x.titre,x.nature,x.description,depName(x.departement_origine),depName(x.departement_courant)].join(' ')).includes(term));if(!visible.length){$('p',list,'Aucun dossier correspondant pour votre compte.');return}
+ async function rpc(name,args){const {data,error}=await client.rpc(name,args);if(error)throw Error(SemadOrg.message(error));return data}
+ let generation=0;
+ async function load(receipt=''){
+ const ticket=++generation;status.textContent='Actualisation des services…';submit.disabled=true;
+ try{
+ const read=SemadOrg.read;
+ const [a,b,c]=await Promise.all([read(client,'erp_departements','id,nom'),read(client,'erp_interdepartement_dossiers','*'),read(client,'erp_interdepartement_etapes','*')]);
+ if(ticket!==generation)return;
+ depts=a.sort((x,y)=>x.nom.localeCompare(y.nom,'fr'));rows=b.sort((x,y)=>y.modifie_le.localeCompare(x.modifie_le));events=c;
+ const selected=dep.value;dep.replaceChildren();dep.add(new Option('Choisir une unité destinataire',''));
+ for(const d of depts.filter(d=>d.id!==orig))dep.add(new Option(destinationName(d),d.id));
+ if(!nt.value)setter();else dep.value=selected;
+ create.hidden=false;submit.disabled=false;render();
+ status.textContent=receipt+'Dossiers accessibles · '+rows.length+' | À traiter par mon service · '+rows.filter(d=>d.departement_courant===orig&&['Transmis','En cours'].includes(d.statut)).length+' | En retard · '+rows.filter(SemadOrg.late).length;
+ window.refreshDossiers?.();
+ }catch(e){if(ticket!==generation)return;status.textContent=receipt+'Lecture indisponible · '+SemadOrg.message(e);rows=[];events=[];list.replaceChildren();create.hidden=true}
+ }
+ function render(){list.replaceChildren();const term=norm(query.value);const visible=rows.filter(x=>{
+ const open=['En cours','Transmis'].includes(x.statut);
+ return ({all:true,mine:open&&x.departement_courant===orig,sent:x.departement_origine===orig,late:SemadOrg.late(x),urgent:open&&x.priorite!=='Normale',done:!open})[mode.value]
+ }).filter(x=>!term||norm([x.reference,x.titre,x.nature,x.description,depName(x.departement_origine),depName(x.departement_courant)].join(' ')).includes(term));if(!visible.length){$('p',list,'Aucun dossier correspondant pour votre compte.');return}
  for(const d of visible){
  const card=$('article',list);card.style.cssText='margin:10px 0;padding:14px;border:1px solid #d9e3ef;border-radius:10px';
- $('strong',card,d.reference+' — '+d.titre);
+ $('strong',card,(SemadOrg.late(d)?'EN RETARD · ':'')+d.reference+' — '+d.titre);
  $('p',card,'Nature : '+d.nature+' | Priorité : '+d.priorite+' | Statut : '+d.statut);
  $('p',card,'Origine : '+depName(d.departement_origine)+' → Responsable actuel : '+depName(d.departement_courant));
  $('p',card,d.description);
@@ -79,12 +77,16 @@ window.erpInterdepartement=function(host,client,profile,options={}){
  if(!items.length)$('p',hist,'Aucun événement visible.');for(const e of items)$('p',hist,new Date(e.cree_le).toLocaleString('fr-FR')+' · '+e.action+' · '+depName(e.departement_source)+' → '+depName(e.departement_destination)+' · '+(e.commentaire||''));
  const own=d.departement_courant===orig||profile?.roles?.some(x=>['DG','ADMIN'].includes(x));if(!own||['Terminé','Rejeté'].includes(d.statut))continue;
  const actions=$('div',card);actions.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:end';
- async function run(action,comment,destination){status.textContent='Enregistrement de '+d.reference+'…';await rpc('erp_interdepartement_action',{p_id:d.id,p_action:action,p_commentaire:comment||null,p_destination:destination||null});await load()}
+ async function run(action,comment,destination){
+ if(action==='transmettre'&&!destination)throw Error('Choisissez un destinataire.');
+ if(action!=='prendre'&&(comment||'').trim().length<8)throw Error('Précisez le motif, la consigne ou le bilan en huit caractères au moins.');
+ if(actions.dataset.busy)return;actions.dataset.busy='1';try{status.textContent='Enregistrement de '+d.reference+'…';await rpc('erp_interdepartement_action',{p_id:d.id,p_action:action,p_commentaire:comment||null,p_destination:destination||null});await load(d.reference+' · Action enregistrée. ')}finally{delete actions.dataset.busy}}
  if(d.statut==='Transmis')button(actions,'Prendre en charge',()=>run('prendre'));
  if(d.statut==='En cours'){
- const to=pick(actions,'Transmettre à',depts.filter(x=>x.id!==d.departement_courant).map(x=>[x.id,x.nom]));
- button(actions,'Transmettre',()=>run('transmettre',null,to.value));
- button(actions,'Clôturer',()=>run('terminer'));
+ const note=$('textarea',actions);note.placeholder='Consigne de transmission ou bilan de clôture';note.maxLength=1500;
+ const to=pick(actions,'Transmettre à',[['','Choisir le destinataire'],...depts.filter(x=>x.id!==d.departement_courant).map(x=>[x.id,destinationName(x)])]);
+ button(actions,'Transmettre',()=>run('transmettre',note.value,to.value));
+ button(actions,'Clôturer',()=>run('terminer',note.value));
  }
  const motivation=$('input',actions);motivation.placeholder='Motif de rejet (obligatoire)';motivation.style.maxWidth='290px';
  button(actions,'Rejeter',()=>run('rejeter',motivation.value));
@@ -93,8 +95,8 @@ window.erpInterdepartement=function(host,client,profile,options={}){
  query.oninput=render;
  create.onsubmit=async ev=>{ev.preventDefault();submit.disabled=true;status.textContent='Transmission en cours…';try{
   const v=await rpc('erp_interdepartement_creer',{p_nature:nt.value,p_titre:titleInput.value,p_description:desc.value,p_destination:dep.value,p_priorite:pri.value,p_echeance:due.value||null});
-  create.reset();nt.value=TYPES[Number(templatePick.value)][1];status.textContent='Dossier transmis : '+v;await load();
- }catch(e){status.textContent='Échec de transmission : '+e.message}finally{submit.disabled=false}};
+  create.reset();nt.value='';mode.value='sent';query.value='';await load('Dossier transmis · '+v+' · ');
+ }catch(e){status.textContent='Échec de transmission : '+e.message}finally{submit.disabled=create.hidden}};
  load();
 };
 })();

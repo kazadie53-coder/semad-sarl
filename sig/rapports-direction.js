@@ -19,7 +19,7 @@ window.sigDepartmentDetail=async function(container,dept,records,client){
  if(!client){state.textContent='Connexion ERP indisponible.';return}
  try{const result=await client.rpc('sig_erp_synthese');if(!container.isConnected)return;
  if(result.error)throw Error(result.error.message);
- const part=(result.data||[]).filter(x=>normal(x.departement)===normal(dept)||normal(x.service)===normal(dept));
+ const part=(result.data||[]).filter(x=>normal(SemadOrg.unit(x.departement))===normal(dept)||normal(SemadOrg.unit(x.service))===normal(dept));
  state.textContent=part.length?'Registres ERP associés au département :':'Aucun dossier ERP trouvé pour ce département dans le registre de synchronisation.';
  for(const e of part.slice(0,14))n('p',erp,(e.service||e.departement||'Service')+' · '+(e.statut||'Sans statut')+' : '+fmt(e.total),'sig-dept-row');
  }catch(e){state.textContent='Indicateurs ERP indisponibles : '+e.message}
@@ -35,7 +35,7 @@ function buildReport(records,dept,kind){
  const logo=n('img',header);logo.src='../logo-semad.png';logo.alt='SEMAD SARL';
  const identity=n('div',header);n('strong',identity,'SEMAD SARL');n('p',identity,'Système d’Information de Gestion — SIG-SEMAD');n('p',identity,'Rapport institutionnel de pilotage');
  n('h1',report,kind==='monthly'?'Rapport mensuel de gestion':'Rapport stratégique de gestion');
- n('p',report,'Périmètre : '+(dept||'Tous les départements')+'  |  Période : '+(kind==='monthly'?now.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):'Situation au '+date(now)),'sig-print-meta');
+ n('p',report,'Périmètre : '+(dept||'Toutes les unités')+'  |  Période : '+(kind==='monthly'?now.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):'Situation au '+date(now)),'sig-print-meta');
  n('p',report,'Émis le '+now.toLocaleString('fr-FR')+' · Données : registre SIG-SEMAD. Les données ERP non intégrées au registre SIG ne sont pas incluses.','sig-print-meta');
  const stats=n('div',report,null,'sig-print-stats');
  for(const [label,count] of [['Dossiers de la période',subset.length],['Ouverts',subset.filter(x=>x.statut==='Ouvert').length],['En cours',subset.filter(x=>x.statut==='En cours').length],['Clôturés',subset.filter(x=>x.statut==='Clôturé').length],['En retard',subset.filter(overdue).length]]){
