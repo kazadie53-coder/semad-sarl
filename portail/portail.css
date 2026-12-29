@@ -1,0 +1,59 @@
+:root{--navy:#0b2d4a;--ink:#12334e;--grey:#486075;--gold:#ecc263;--line:#d6e0e7}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f2f6f8;color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+.container{width:min(1100px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar,.head,.welcome,footer,.brand,summary img,#profileMenu summary,.links,#submit{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.bar{min-height:84px;position:relative}
+a{color:#104b70;text-underline-offset:4px}
+a:hover{text-decoration:underline}
+.brand,.tile,#counts a,.primary{text-decoration:none;color:var(--navy)}
+.brand{font-size:21px;line-height:1.2;letter-spacing:-.5px;font-weight:800;gap:10px}
+.brand img{width:57px;height:62px;object-fit:contain}
+.brand small{display:block;letter-spacing:0;font-weight:500;font-size:12px;color:var(--grey);margin-top:4px}
+#site,summary,button,.links{font-size:14px;font-weight:650}
+button,summary{cursor:pointer}
+button,input{font-family:inherit;border:1px solid var(--line);border-radius:8px;padding:12px;color:var(--ink);background:white}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid #2783ac;outline-offset:3px}
+main.container{margin-block:clamp(24px,5vw,58px)}
+#entry{display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border-radius:20px;background:white;box-shadow:0 15px 45px #18354d10;border:1px solid var(--line);max-width:990px;margin:auto}
+.cover,.welcome{background:var(--navy);color:white;padding:clamp(26px,4vw,54px)}
+.cover{display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(170deg,#05254055,#052540cf 60%,#052540 98%),url('../media/formation-informatique.jpg') center/cover}
+.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:750;color:#ffda84}
+h1,h2,h3,p{margin:0}
+h1{font:700 clamp(32px,4.1vw,51px)/1.09 Georgia,serif;letter-spacing:-.025em;margin:14px 0;overflow-wrap:anywhere}
+h2{font-size:24px;line-height:1.2;letter-spacing:-.6px}
+.cover p,.welcome p{color:#ecf5fc;max-width:36ch}
+form{padding:clamp(25px,4.5vw,56px)}
+form p,#sync,footer,.tile p{font-size:14px;color:var(--grey);margin-top:6px}
+label{display:block;margin:20px 0 6px;font-size:14px;font-weight:650}
+input{width:100%;height:48px;font-size:16px;border-color:#a6b9c9}
+.pass{position:relative}
+#password{padding-right:88px}
+#reveal{position:absolute;right:3px;top:3px;height:42px;border:none;color:#17527a;background:#edf4f8}
+#submit,.primary{background:var(--gold);border:0;padding:14px 18px;border-radius:8px;font-weight:bold}
+#submit{width:100%;margin-top:24px;font-size:16px}
+#message{color:#942936;min-height:22px}
+.help{padding-top:14px;border-top:1px solid var(--line)}
+#portalphoto{width:33px;height:33px;object-fit:cover;border-radius:50%}
+#profileMenu summary{list-style:none;gap:7px;min-height:46px}
+.popover{position:absolute;right:0;z-index:4;top:90%;width:min(300px,100%);background:white;box-shadow:0 10px 32px #102e4930;border-radius:12px;padding:22px;overflow-wrap:anywhere}
+#logout{display:block;margin-top:12px;width:100%}
+.welcome{border-radius:16px;flex-wrap:wrap;padding:30px}
+.welcome h1{font-size:clamp(27px,4vw,38px)}
+#exit{background:transparent;color:white;border-color:#91a8b9}
+#coordination{background:white;padding:24px;border-radius:16px;margin:22px 0 32px;border:1px solid var(--line)}
+#counts,.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+#counts a{background:#f0f5f8;padding:16px;border-radius:10px;font-size:14px;font-weight:600}
+#counts b{display:block;font-size:28px}
+#counts a:nth-child(2){color:#8e451a;background:#fff6e8}
+.links{justify-content:start;gap:20px;flex-wrap:wrap;margin-top:20px}
+.tile{background:white;border:1px solid var(--line);border-radius:14px;padding:21px;position:relative;transition:border-color .15s}
+.tile:hover,#counts a:hover{box-shadow:0 6px 18px #102e4912;text-decoration:none;border-color:#91acbf}
+.tile svg{width:34px;height:34px;fill:none;stroke:#135074;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.tile h3{font-size:18px;margin-top:12px}
+.tile::after{content:'↗';position:absolute;top:16px;right:20px;font-size:20px}
+footer.container{padding:20px 0 28px;flex-wrap:wrap;border-top:1px solid var(--line);font-size:13px}
+@media(max-width:750px){#entry,.grid,#counts{grid-template-columns:1fr}.brand small{display:none}.brand{font-size:17px;gap:5px}.brand img{width:42px;height:54px}.bar{min-height:66px}.cover{padding:23px;background-position:center 48%}.cover h1{font-size:29px;margin:8px 0}.cover p{font-size:14px}form{padding:23px}.welcome,#coordination{padding:18px}.head{flex-wrap:wrap;gap:8px}h2{font-size:21px}#counts a{display:flex;align-items:center;justify-content:space-between;padding:8px 15px}#counts b{font-size:21px}.links{gap:12px}.primary{width:100%;text-align:center}.grid{gap:10px}.tile{padding:16px 35px 16px 62px}.tile svg{position:absolute;left:15px;top:19px}.tile h3{margin:0}.tile::after{right:12px}.bar{gap:4px}#site,#profileMenu summary{font-size:13px}#portalphoto{width:23px;height:23px}}
