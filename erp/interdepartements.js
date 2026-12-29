@@ -11,6 +11,7 @@ window.erpInterdepartement=function(host,client,profile,options={}){
  const box=$('div',host);box.className='semad-flux';
  const orig=profile?.departmentId;
  if(!orig){status.textContent='Aucun département associé au compte ERP. Contactez l’administration.';return}
+ const css=$('style',box,'.semad-flux :is(input,select,textarea,label){min-width:0;max-width:100%}.semad-flux article{overflow-wrap:anywhere}.semad-flux select{width:100%}');
  const title=$('h3',box,'Circuits de travail entre départements');
  $('p',box,'Chaque service saisit son dossier une fois. Le service destinataire le prend en charge, peut le transmettre à un autre service, puis clôture ou rejette avec un motif. La Direction suit les opérations.');
  SemadOrg.handbook(box);
@@ -20,7 +21,7 @@ window.erpInterdepartement=function(host,client,profile,options={}){
  const templatePick=pick(template,'Type de circuit',TYPES.map((x,i)=>[String(i),x[1]+' — '+x[0]]));
  const route=$('p',template,TYPES[0][2]);route.style.color='#365d83';
  templatePick.onchange=()=>{route.textContent=TYPES[Number(templatePick.value)][2]};
- const create=$('form',box);create.style.cssText='border:1px solid #d8e2ed;border-radius:10px;padding:15px;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px';
+ const create=$('form',box);create.style.cssText='border:1px solid #d8e2ed;border-radius:10px;padding:15px;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px';
  $('h3',create,'Créer et transmettre un dossier').style.gridColumn='1/-1';
  const nature=$('label',create,'Nature du dossier');const nt=$('input',nature);nt.required=true;nt.maxLength=100;nt.placeholder='Ex. Demande de personnel';
  const titleL=$('label',create,'Objet');const titleInput=$('input',titleL);titleInput.required=true;titleInput.maxLength=180;titleInput.placeholder='Ex. Recrutement de 2 agents';
@@ -32,9 +33,11 @@ window.erpInterdepartement=function(host,client,profile,options={}){
  const listTitle=$('h3',box,'Registre interservices');
  const query=$('input',box);query.type='search';query.placeholder='Rechercher référence, objet, département…';
  const mode=pick(box,'Afficher',[['all','Tous les dossiers accessibles'],['mine','À traiter par mon service'],['sent','Envoyés par mon service'],['late','En retard'],['urgent','Urgents ou critiques ouverts'],['done','Terminés ou rejetés']]);
+ let initial=new URL(location.href).searchParams.get('flux');
+ if(['mine','late','sent','all'].includes(initial))mode.value=initial;
  mode.onchange=()=>render();
  const list=$('div',box);
- create.hidden=true;submit.disabled=true;
+ create.hidden=true;create.style.display='none';submit.disabled=true;
  const refresh=button(box,'Actualiser les dossiers',()=>load());
  let depts=[],rows=[],events=[];
  const depName=id=>depts.find(d=>d.id===id)?.nom||'Département';
@@ -56,10 +59,13 @@ window.erpInterdepartement=function(host,client,profile,options={}){
  const selected=dep.value;dep.replaceChildren();dep.add(new Option('Choisir une unité destinataire',''));
  for(const d of depts.filter(d=>d.id!==orig))dep.add(new Option(destinationName(d),d.id));
  if(!nt.value)setter();else dep.value=selected;
- create.hidden=false;submit.disabled=false;render();
+ create.hidden=false;create.style.display="grid";submit.disabled=false;render();
  status.textContent=receipt+'Dossiers accessibles · '+rows.length+' | À traiter par mon service · '+rows.filter(d=>d.departement_courant===orig&&['Transmis','En cours'].includes(d.statut)).length+' | En retard · '+rows.filter(SemadOrg.late).length;
  window.refreshDossiers?.();
- }catch(e){if(ticket!==generation)return;status.textContent=receipt+'Lecture indisponible · '+SemadOrg.message(e);rows=[];events=[];list.replaceChildren();create.hidden=true}
+ if(initial==='new')templatePick.focus();
+ else if(initial)mode.focus();
+ initial=null;
+ }catch(e){if(ticket!==generation)return;status.textContent=receipt+'Lecture indisponible · '+SemadOrg.message(e);rows=[];events=[];list.replaceChildren();create.hidden=true;create.style.display='none'}
  }
  function render(){list.replaceChildren();const term=norm(query.value);const visible=rows.filter(x=>{
  const open=['En cours','Transmis'].includes(x.statut);
